@@ -999,6 +999,7 @@ function shouldIgnoreElement(element) {
         'smarttab-popup',
         'smarttab-lasso',
         'smarttab-chord',
+        'smarttab-order-badges',
         'task-notification',
         'tabtabgo-region-overlay',
         'tabtabgo-region-popup',

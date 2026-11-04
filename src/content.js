@@ -8,10 +8,12 @@ import {
 import { isVisible, roleOf } from "./tabtabgologic/pageReader.js";
 import { logUserSelection } from "./inMemoryLogger.js";
 import {
+  createOrderBadge,
   createRegionOverlay,
   createRegionSelectionPopup,
   extractCandidatesInRegion,
   extractRegions,
+  placeOrderBadge,
   removeRegionOverlay,
   removeRegionSelectionPopup,
   useGmailRegions,
@@ -326,6 +328,8 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
         candidate: b,
       })),
     };
+
+    createOrderBadges();
 
     // Start at first element
     currentIndex = -1;
@@ -1183,6 +1187,85 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
     currentChordTarget = null;
   }
 
+  /* ========= ORDER BADGES ========= */
+
+  let orderBadgeLayer = null;
+  let orderBadges = []; // {badge, target}
+  let orderBadgeRedrawPending = false;
+
+  /**
+   * Whether an element can be seen at a point (it isn't scrolled away or covered there)
+   */
+  function isShownAt(element, x, y) {
+    const hit = document.elementFromPoint(x, y);
+    if (!hit || hit === document.body || hit === document.documentElement) {
+      return false;
+    }
+    return element.contains(hit) || hit.contains(element);
+  }
+
+  /**
+   * Put each badge on the top right corner of its element, kept inside the window.
+   * An element that can't be seen right now has no badge.
+   */
+  function updateOrderBadges() {
+    orderBadges.forEach(({ badge, target }) => {
+      const rect = target.getBoundingClientRect();
+      const shown =
+        target.isConnected &&
+        rect.width > 0 &&
+        (isShownAt(target, rect.left + rect.width / 2, rect.top + rect.height / 2) ||
+          isShownAt(target, rect.right - 2, rect.top + 2));
+
+      badge.style.display = shown ? "flex" : "none";
+      if (shown) placeOrderBadge(badge, rect.right, rect.top);
+    });
+  }
+
+  function onOrderBadgeLayoutChange() {
+    if (orderBadgeRedrawPending) return;
+    orderBadgeRedrawPending = true;
+    requestAnimationFrame(() => {
+      orderBadgeRedrawPending = false;
+      updateOrderBadges();
+    });
+  }
+
+  /**
+   * A numbered badge on every element of the current list: its place in the Tab order
+   */
+  function createOrderBadges() {
+    removeOrderBadges();
+
+    orderBadgeLayer = document.createElement("div");
+    orderBadgeLayer.id = "smarttab-order-badges";
+    orderBadgeLayer.style.cssText =
+      "position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999999;";
+
+    detectedButtons.forEach((button, index) => {
+      if (!button.element) return;
+      const badge = createOrderBadge(index + 1);
+      orderBadgeLayer.appendChild(badge);
+      orderBadges.push({ badge, target: button.highlightElement || button.element });
+    });
+
+    document.body.appendChild(orderBadgeLayer);
+    updateOrderBadges();
+
+    window.addEventListener("scroll", onOrderBadgeLayoutChange, true);
+    window.addEventListener("resize", onOrderBadgeLayoutChange);
+  }
+
+  function removeOrderBadges() {
+    window.removeEventListener("scroll", onOrderBadgeLayoutChange, true);
+    window.removeEventListener("resize", onOrderBadgeLayoutChange);
+    if (orderBadgeLayer) {
+      orderBadgeLayer.remove();
+      orderBadgeLayer = null;
+    }
+    orderBadges = [];
+  }
+
   async function focusNextButton() {
     if (detectedButtons.length === 0) return;
 
@@ -1237,6 +1320,7 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
 
     removeLasso();
     removeChord();
+    removeOrderBadges();
     removeRegionOverlay();
     removeRegionSelectionPopup();
 

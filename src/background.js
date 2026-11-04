@@ -92,6 +92,18 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
                 sendResponse({ success: true });
             }
+            else if (request.action === 'skipRemainingTasks') {
+                console.log('⏩ Skipping all remaining tasks');
+                await sessionManager.skipRemainingTasks();
+
+                if (!sessionManager.sessionActive) {
+                    console.log('🏁 All tasks skipped, session ended');
+                    sessionTabId = null;
+                    await chrome.storage.local.remove(['sessionTabId']);
+                }
+
+                sendResponse({ success: true });
+            }
             else if (request.action === 'continueNextTask') {
                 console.log('➡️ Continuing to next task');
                 await sessionManager.continueToNextTask();

@@ -489,6 +489,64 @@ export function extractCandidatesInRegion(region, extractCandidatesFn) {
     return regionCandidates;
 }
 
+/* ========= ORDER BADGES ========= */
+
+const ORDER_BADGE_SIZE = 22;
+const ORDER_BADGE_FONT_SIZE = 13;
+const ORDER_BADGE_STYLE = `
+    display: flex;align-items: center;justify-content: center;box-sizing: border-box;
+    min-width: ${ORDER_BADGE_SIZE}px;height: ${ORDER_BADGE_SIZE}px;background: #10b981;border: 1px solid white;
+    border-radius: ${ORDER_BADGE_SIZE}px;color: white;
+    font: 700 ${ORDER_BADGE_FONT_SIZE}px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+`;
+
+/**
+ * A small numbered circle showing an item's place in the Tab order, centered on a point (placeOrderBadge)
+ */
+export function createOrderBadge(number) {
+    const badge = document.createElement('div');
+    badge.textContent = number;
+    badge.style.cssText = `${ORDER_BADGE_STYLE}position: absolute;transform: translate(-50%, -50%);`;
+    return badge;
+}
+
+function pointInsideWindow(x, y) {
+    const margin = ORDER_BADGE_SIZE / 2;
+    return {
+        x: Math.min(window.innerWidth - margin, Math.max(margin, x)),
+        y: Math.min(window.innerHeight - margin, Math.max(margin, y)),
+    };
+}
+
+export function placeOrderBadge(badge, x, y) {
+    const point = pointInsideWindow(x, y);
+    badge.style.left = `${point.x}px`;
+    badge.style.top = `${point.y}px`;
+}
+
+/**
+ * A badge per region on the region's top right corner. Regions can share that corner (a toolbar at
+ * the top of the main area), so a badge that would hide another one moves to its left.
+ */
+function addRegionOrderBadges(overlay, regions) {
+    const taken = [];
+    regions.forEach((region, index) => {
+        const { left, top, width, height } = region.bounds;
+        const onScreen = width > 0 && height > 0 && left + width > 0 && top + height > 0 &&
+            left < window.innerWidth && top < window.innerHeight;
+        if (!onScreen) return;
+
+        let { x, y } = pointInsideWindow(left + width, top);
+        const overlaps = (p) => Math.abs(p.x - x) < ORDER_BADGE_SIZE && Math.abs(p.y - y) < ORDER_BADGE_SIZE;
+        while (taken.some(overlaps)) x -= ORDER_BADGE_SIZE + 2;
+        taken.push({ x, y });
+
+        const badge = createOrderBadge(index + 1);
+        placeOrderBadge(badge, x, y);
+        overlay.appendChild(badge);
+    });
+}
+
 export function createRegionOverlay(regions, selectedIndex) {
     removeRegionOverlay();
     if (regions.length === 0) return null;
@@ -515,6 +573,8 @@ export function createRegionOverlay(regions, selectedIndex) {
 
         overlay.appendChild(highlight);
     });
+
+    addRegionOrderBadges(overlay, regions);
 
     document.body.appendChild(overlay);
     return overlay;
@@ -556,6 +616,7 @@ export function createRegionSelectionPopup(regions, selectedIndex, mouseX, mouse
         item.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="${ORDER_BADGE_STYLE}flex-shrink: 0;">${index + 1}</span>
                     <span style="font-size: 18px;">${escapeHtml(region.icon)}</span>
                     <div>
                         <div style="font-weight: 600; font-size: 14px; margin-bottom: 2px;">${escapeHtml(region.name)}</div>

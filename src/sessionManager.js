@@ -657,6 +657,16 @@ class SessionManager {
         return finishedTask;
     }
 
+    // Skip the current task and all the ones after it. Finishing the last one ends the session and exports it.
+    async skipRemainingTasks() {
+        if (!this.sessionActive) {
+            await this.restoreSession(); // the service worker may have restarted
+        }
+        while (this.sessionActive && this.currentTask) {
+            await this.completeTask('skipped');
+        }
+    }
+
     async continueToNextTask() {
         this.waitingForTaskContinue = false;
 
@@ -814,9 +824,14 @@ class SessionManager {
     async restoreSession() {
         const stored = await chrome.storage.local.get(['currentSession', 'sessionActive', 'currentTask']);
 
+        // This also runs every 30 s (the service worker's keep-alive). A running session is ahead of
+        // storage, so only a restarted worker, which has lost its state, restores it.
+        if (this.sessionActive) return;
+
         if (stored.sessionActive && stored.currentSession) {
             this.sessionData = stored.currentSession;
             this.sessionActive = true;
+            this.currentTaskIndex = stored.currentSession.tasks?.length || 0;
 
             if (stored.currentTask) {
                 this.currentTask = stored.currentTask;

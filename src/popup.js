@@ -227,6 +227,38 @@
     }
   });
 
+  // Skip all button: the current task and the ones after it are skipped, which ends the session.
+  // Needs a second click, as a stray click here would end a participant's session.
+  const SKIP_ALL_CONFIRM_MS = 3000;
+  const skipAllButton = document.getElementById('skip-all-tasks-btn');
+  const skipAllLabel = document.getElementById('skip-all-tasks-label');
+  const skipAllText = skipAllLabel.textContent;
+  let skipAllTimeout = null;
+
+  skipAllButton.addEventListener('click', async () => {
+    if (!skipAllTimeout) {
+      skipAllLabel.textContent = 'Click again to confirm';
+      skipAllTimeout = setTimeout(() => {
+        skipAllTimeout = null;
+        skipAllLabel.textContent = skipAllText;
+      }, SKIP_ALL_CONFIRM_MS);
+      return;
+    }
+
+    clearTimeout(skipAllTimeout);
+    skipAllTimeout = null;
+    skipAllLabel.textContent = skipAllText;
+    try {
+      const response = await chrome.runtime.sendMessage({ action: 'skipRemainingTasks' });
+
+      if (response.success) {
+        await updateUI();
+      }
+    } catch (error) {
+      console.error('Error skipping all tasks:', error);
+    }
+  });
+
   // How to button - show modal
   const howtoBtn = document.getElementById('howto-btn');
   const howtoModal = document.getElementById('howto-modal');
