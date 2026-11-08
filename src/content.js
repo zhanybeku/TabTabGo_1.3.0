@@ -8,14 +8,17 @@ import {
 import { isVisible, roleOf } from "./tabtabgologic/pageReader.js";
 import { logUserSelection } from "./inMemoryLogger.js";
 import {
+  createOptionOutline,
   createOrderBadge,
   createRegionOverlay,
   createRegionSelectionPopup,
   extractCandidatesInRegion,
   extractRegions,
+  placeOptionOutline,
   placeOrderBadge,
   removeRegionOverlay,
   removeRegionSelectionPopup,
+  setOrderBadgeFocused,
   useGmailRegions,
 } from "./tabtabgologic/regionManager.js";
 import { performRobustClick } from "./tabtabgologic/clickHelper.js";
@@ -1190,7 +1193,8 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
   /* ========= ORDER BADGES ========= */
 
   let orderBadgeLayer = null;
-  let orderBadges = []; // {badge, target}
+  let orderBadges = []; // {badge, outline, target}
+  let focusedOrderBadge = -1;
   let orderBadgeRedrawPending = false;
 
   /**
@@ -1205,11 +1209,12 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
   }
 
   /**
-   * Put each badge on the top right corner of its element, kept inside the window.
-   * An element that can't be seen right now has no badge.
+   * Put each badge on the top right corner of its element, kept inside the window, and its
+   * outline around it. An element that can't be seen right now has neither. The focused element
+   * has no muted outline, since the lasso is drawn around it.
    */
   function updateOrderBadges() {
-    orderBadges.forEach(({ badge, target }) => {
+    orderBadges.forEach(({ badge, outline, target }, index) => {
       const rect = target.getBoundingClientRect();
       const shown =
         target.isConnected &&
@@ -1218,8 +1223,21 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
           isShownAt(target, rect.right - 2, rect.top + 2));
 
       badge.style.display = shown ? "flex" : "none";
-      if (shown) placeOrderBadge(badge, rect.right, rect.top);
+      outline.style.display = shown && index !== focusedOrderBadge ? "block" : "none";
+      if (shown) {
+        placeOrderBadge(badge, rect.right, rect.top);
+        placeOptionOutline(outline, rect);
+      }
     });
+  }
+
+  /**
+   * Mark the badge of detectedButtons[index] as the focused one (green, no muted outline)
+   */
+  function setFocusedOrderBadge(index) {
+    focusedOrderBadge = index;
+    orderBadges.forEach(({ badge }, i) => setOrderBadgeFocused(badge, i === index));
+    updateOrderBadges();
   }
 
   function onOrderBadgeLayoutChange() {
@@ -1242,11 +1260,18 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
     orderBadgeLayer.style.cssText =
       "position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999999;";
 
+    // Outlines go in first so every badge is drawn above them
+    const outlines = document.createElement("div");
+    const badges = document.createElement("div");
+    orderBadgeLayer.append(outlines, badges);
+
     detectedButtons.forEach((button, index) => {
       if (!button.element) return;
       const badge = createOrderBadge(index + 1);
-      orderBadgeLayer.appendChild(badge);
-      orderBadges.push({ badge, target: button.highlightElement || button.element });
+      const outline = createOptionOutline();
+      badges.appendChild(badge);
+      outlines.appendChild(outline);
+      orderBadges[index] = { badge, outline, target: button.highlightElement || button.element };
     });
 
     document.body.appendChild(orderBadgeLayer);
@@ -1264,6 +1289,7 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
       orderBadgeLayer = null;
     }
     orderBadges = [];
+    focusedOrderBadge = -1;
   }
 
   async function focusNextButton() {
@@ -1298,8 +1324,9 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
       // (e.g. .Cp inside an email row), otherwise the element itself
       const lassoTarget = button.highlightElement || button.element;
 
-      // Create lasso around element
+      // Create lasso around element, and show its badge as the focused one
       createLasso(lassoTarget, selectedColor);
+      setFocusedOrderBadge(currentIndex);
 
       // Create chord (curved line) from cursor to element
       createChordEffect(lassoTarget, currentMouseX, currentMouseY);

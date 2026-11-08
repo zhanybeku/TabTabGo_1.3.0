@@ -493,21 +493,50 @@ export function extractCandidatesInRegion(region, extractCandidatesFn) {
 
 const ORDER_BADGE_SIZE = 22;
 const ORDER_BADGE_FONT_SIZE = 13;
+const FOCUS_COLOR = '#10b981';
+// Every region/element that can be chosen gets a muted outline and badge; the focused one is green
+const OPTION_COLOR = '#64748b';
+const OPTION_OUTLINE = `1.5px dashed ${OPTION_COLOR}`;
 const ORDER_BADGE_STYLE = `
     display: flex;align-items: center;justify-content: center;box-sizing: border-box;
-    min-width: ${ORDER_BADGE_SIZE}px;height: ${ORDER_BADGE_SIZE}px;background: #10b981;border: 1px solid white;
+    min-width: ${ORDER_BADGE_SIZE}px;height: ${ORDER_BADGE_SIZE}px;background: ${FOCUS_COLOR};border: 1px solid white;
     border-radius: ${ORDER_BADGE_SIZE}px;color: white;
     font: 700 ${ORDER_BADGE_FONT_SIZE}px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 `;
 
 /**
- * A small numbered circle showing an item's place in the Tab order, centered on a point (placeOrderBadge)
+ * A small numbered circle showing an item's place in the Tab order, centered on a point (placeOrderBadge).
+ * Muted unless it belongs to the focused item (setOrderBadgeFocused).
  */
-export function createOrderBadge(number) {
+export function createOrderBadge(number, focused = false) {
     const badge = document.createElement('div');
     badge.textContent = number;
-    badge.style.cssText = `${ORDER_BADGE_STYLE}position: absolute;transform: translate(-50%, -50%);`;
+    badge.style.cssText = `${ORDER_BADGE_STYLE}position: absolute;transform: translate(-50%, -50%);transition: background 0.15s;`;
+    setOrderBadgeFocused(badge, focused);
     return badge;
+}
+
+export function setOrderBadgeFocused(badge, focused) {
+    badge.style.background = focused ? FOCUS_COLOR : OPTION_COLOR;
+    badge.style.zIndex = focused ? '1' : '0';
+}
+
+/**
+ * A muted dashed outline marking an element that can be chosen (positioned with placeOptionOutline)
+ */
+export function createOptionOutline() {
+    const outline = document.createElement('div');
+    outline.style.cssText = `
+        position: absolute;box-sizing: border-box;border: ${OPTION_OUTLINE};border-radius: 4px;pointer-events: none;
+    `;
+    return outline;
+}
+
+export function placeOptionOutline(outline, rect, padding = 1) {
+    outline.style.left = `${rect.left - padding}px`;
+    outline.style.top = `${rect.top - padding}px`;
+    outline.style.width = `${rect.width + padding * 2}px`;
+    outline.style.height = `${rect.height + padding * 2}px`;
 }
 
 function pointInsideWindow(x, y) {
@@ -528,7 +557,7 @@ export function placeOrderBadge(badge, x, y) {
  * A badge per region on the region's top right corner. Regions can share that corner (a toolbar at
  * the top of the main area), so a badge that would hide another one moves to its left.
  */
-function addRegionOrderBadges(overlay, regions) {
+function addRegionOrderBadges(overlay, regions, selectedIndex) {
     const taken = [];
     regions.forEach((region, index) => {
         const { left, top, width, height } = region.bounds;
@@ -541,7 +570,7 @@ function addRegionOrderBadges(overlay, regions) {
         while (taken.some(overlaps)) x -= ORDER_BADGE_SIZE + 2;
         taken.push({ x, y });
 
-        const badge = createOrderBadge(index + 1);
+        const badge = createOrderBadge(index + 1, index === selectedIndex);
         placeOrderBadge(badge, x, y);
         overlay.appendChild(badge);
     });
@@ -565,16 +594,18 @@ export function createRegionOverlay(regions, selectedIndex) {
         highlight.className = 'region-highlight';
         highlight.style.cssText = `
             position: absolute;left: ${bounds.left}px;top: ${bounds.top}px;width: ${bounds.width}px;height: ${bounds.height}px;
-            border: ${isSelected ? '4px' : '2px'} solid ${isSelected ? '#10b981' : 'transparent'};
-            background: ${isSelected ? 'rgba(16, 185, 129, 0.1)' : 'rgba(147, 197, 253, 0.0)'};
+            box-sizing: border-box;
+            border: ${isSelected ? `4px solid ${FOCUS_COLOR}` : OPTION_OUTLINE};
+            background: ${isSelected ? 'rgba(16, 185, 129, 0.1)' : 'transparent'};
             border-radius: 8px;pointer-events: none;transition: all 0.2s ease;
-            box-shadow: ${isSelected ? '0 0 20px rgba(16, 185, 129, 0.4)' : '0 0 10px rgba(147, 197, 253, 0.2)'};
+            box-shadow: ${isSelected ? '0 0 20px rgba(16, 185, 129, 0.4)' : 'none'};
+            z-index: ${isSelected ? 1 : 0};
         `;
 
         overlay.appendChild(highlight);
     });
 
-    addRegionOrderBadges(overlay, regions);
+    addRegionOrderBadges(overlay, regions, selectedIndex);
 
     document.body.appendChild(overlay);
     return overlay;
@@ -616,7 +647,7 @@ export function createRegionSelectionPopup(regions, selectedIndex, mouseX, mouse
         item.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="${ORDER_BADGE_STYLE}flex-shrink: 0;">${index + 1}</span>
+                    <span style="${ORDER_BADGE_STYLE}flex-shrink: 0;background: ${isSelected ? FOCUS_COLOR : OPTION_COLOR};">${index + 1}</span>
                     <span style="font-size: 18px;">${escapeHtml(region.icon)}</span>
                     <div>
                         <div style="font-weight: 600; font-size: 14px; margin-bottom: 2px;">${escapeHtml(region.name)}</div>
