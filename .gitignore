@@ -1,10 +1,33 @@
 # Dependencies (restore with `npm install`)
 node_modules/
+npm-debug.log*
 
-# Python bytecode
+# Python bytecode and tool caches
 __pycache__/
 *.pyc
+.pytest_cache/
+.ipynb_checkpoints/
 
 # macOS
 .DS_Store
 __MACOSX/
+
+# Python virtual environment
+.venv/
+
+# Secrets (API keys, Hugging Face tokens)
+.env
+.env.*
+
+# Exported training data (holds participants' sessions)
+data/
+
+# Session recordings saved anywhere else (P1_S1_trackpad_<date>.json, ...): participants' data
+P[0-9]*_S[0-9]*_*.json
+
+# Trained models and results
+runs/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
