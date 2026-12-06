@@ -30,7 +30,7 @@ from jev_replay import describe_page  # noqa: E402
 from labels import action_text, is_usable_action  # noqa: E402
 
 SCHEMA_VERSION = 1
-SOURCES = {'tabtabgo', 'mind2web', 'weblinx', 'guide', 'androidcontrol', 'miniwob', 'agentnet'}
+SOURCES = {'tabtabgo', 'simulated', 'mind2web', 'weblinx', 'guide', 'androidcontrol', 'miniwob', 'agentnet'}
 MAX_HISTORY = 5         # JEV_HISTORY_MAX in content.js
 TRAIN_CANDIDATES = 40   # JEV_MAX_OPTIONS: candidates per training example after sampling
 

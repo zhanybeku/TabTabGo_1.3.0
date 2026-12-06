@@ -21,7 +21,7 @@ the user's goal), the model must not learn to rely on it.
 | Field | What it is | Same as in the extension |
 |---|---|---|
 | `id` | unique, `<source>:<dataset ids>` | – |
-| `source` | `tabtabgo`, `mind2web`, `weblinx`, `guide`, `androidcontrol`, `miniwob`, `agentnet` | – |
+| `source` | `tabtabgo`, `simulated`, `mind2web`, `weblinx`, `guide`, `androidcontrol`, `miniwob`, `agentnet` | – |
 | `group` | the unit train/test splits are made by: participant (ours), website (web data), app (Android) | – |
 | `page` | page state; non-Gmail sites use `site`, `path`, `dialogOpen` | `pageState`, described by `describePage()` |
 | `history` | up to 5 earlier actions, oldest first, each with its page's `state_key` | `loadSessionHistory()` |
@@ -83,6 +83,13 @@ These two functions will have to be ported to JavaScript unchanged when the mode
   elements are found from `raw_html` with the extension's own rules (selector, visibility from the bounding
   box, 6 px minimum, nameless and nested same-name elements dropped), not taken from Mind2Web's candidate
   lists. Mind2Web has no URLs, so its pages are described as `Website: <site>.`
+- `training/simulate_gmail.py`: made-up participants doing the study tasks → e.g. `data/simulated/rate-0.1.jsonl`
+  (`source: simulated`, groups `SIM01`, …). Only the clicks are made up: each click's page and candidates are
+  copied from a recorded page in the same state, by default from P1 only (`--page-groups`), so P2 stays an
+  untouched test. `--rate` is the chance of leaving the script before a step (wrong folder, a repeated folder
+  click, a wrong email opened and left, …; listed in the file); `--rate 0 --order study` reproduces P1's
+  sessions. Simulated examples are for training only: `train_ranker.py crossval --extra-train` adds them to
+  every round and never tests on them.
 - Layout: `data/<source>/<split>.jsonl`, e.g. `data/mind2web/train.jsonl`, `data/tabtabgo/test.jsonl`.
   `data/` is in `.gitignore`: it holds participants' sessions.
 
@@ -111,6 +118,16 @@ python3 training/train_ranker.py pretrain --out runs/m2w
 python3 training/train_ranker.py crossval --model runs/m2w/best --out runs/gmail-from-m2w
 # 3. The same without Mind2Web (does pretraining help?)
 python3 training/train_ranker.py crossval --out runs/gmail-from-scratch
+```
+
+How much does leaving the script hurt? Train on P1 plus simulated participants who leave it more and more
+often, test on P2 (the loop is in `simulate_gmail.py`'s docstring):
+
+```bash
+python3 training/simulate_gmail.py --rate 0.1 --out data/simulated/rate-0.1.jsonl
+python3 training/train_ranker.py crossval --by group --only P2 --extra-train data/simulated/rate-0.1.jsonl \
+    --epochs 10 --lr 5e-5 --out runs/sim-rate-0.1
+python3 training/train_ranker.py crossval --by group --only P2 --epochs 10 --lr 5e-5 --out runs/p1-only   # no simulated data
 ```
 
 - `ranker.py`: the model (a cross-encoder: one score per situation + action; default

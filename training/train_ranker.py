@@ -19,6 +19,12 @@ Two commands:
       python3 training/train_ranker.py crossval --model runs/m2w/best --out runs/gmail-from-m2w
       python3 training/train_ranker.py crossval --out runs/gmail-from-scratch      # no Mind2Web: the ablation
 
+             --extra-train adds examples to every round's training without testing on them, and --only
+             runs only some rounds: trained on P1 + simulated participants, tested on P2:
+
+      python3 training/train_ranker.py crossval --by group --only P2 --extra-train data/simulated/rate-0.1.jsonl \\
+          --epochs 10 --lr 5e-5 --out runs/sim-rate-0.1
+
 Each run writes results.json (and pretrain, the model in best/). Nothing reads goals unless --use-goal.
 """
 
@@ -145,15 +151,26 @@ def folds(examples, by):
     return dict(sorted(groups.items()))
 
 
+def held_out(name, only):
+    """Whether fold `name` ('P2', 'P1_S3 (P1_S3_….json)') is one of `only` (None: every fold)"""
+    return only is None or any(name == o or name.startswith(o + ' ') for o in only)
+
+
 def crossval(args):
     examples = read_jsonl(args.data)
     parts = folds(examples, args.by)
-    print(f'{len(examples)} examples, {len(parts)} {args.by}s; model {args.model}, '
-          f'{args.epochs} fine-tuning epoch(s) per round')
+    extra = [ex for path in args.extra_train or [] for ex in read_jsonl(path)]
+    rounds = [name for name in parts if held_out(name, args.only)]
+    if not rounds:
+        sys.exit(f"--only {' '.join(args.only)} matches no {args.by}. Known: {', '.join(parts)}")
+    print(f'{len(examples)} examples, {len(parts)} {args.by}s, holding out {len(rounds)}; '
+          f'{len(extra)} extra training examples; model {args.model}, {args.epochs} fine-tuning epoch(s) per round')
     positions = defaultdict(list)
     per_fold = {}
-    for name, test in parts.items():
-        rest = [ex for other, part in parts.items() if other != name for ex in part]
+    for name in rounds:
+        test = parts[name]
+        # extra examples (e.g. simulated) are only ever trained on, in every round, never tested on
+        rest = [ex for other, part in parts.items() if other != name for ex in part] + extra
         table = LookupTable(rest)
         ranker = Ranker(args.model, args.device, args.max_length)
         if args.epochs:
@@ -171,7 +188,7 @@ def crossval(args):
             torch.mps.empty_cache()
 
     overall = {method: metrics(found) for method, found in positions.items()}
-    print(f'\nAll {len(parts)} rounds together (top-1 / top-3 / MRR):')
+    print(f'\nAll {len(rounds)} round(s) together (top-1 / top-3 / MRR):')
     for method, m in overall.items():
         print(f'  {method:13s} {fmt(m)}')
     os.makedirs(args.out, exist_ok=True)
@@ -211,6 +228,10 @@ def main():
     p.add_argument('--data', default=os.path.join(DATA, 'tabtabgo', 'all.jsonl'))
     p.add_argument('--by', choices=['session', 'group'], default='session',
                    help='hold out one session (default) or one participant at a time')
+    p.add_argument('--only', nargs='+', metavar='NAME',
+                   help='hold out only these sessions or participants, e.g. --by group --only P2 (default: each in turn)')
+    p.add_argument('--extra-train', nargs='+', metavar='JSONL',
+                   help='more examples to train on in every round, never tested on (e.g. simulate_gmail.py output)')
 
     args = parser.parse_args()
     pretrain(args) if args.command == 'pretrain' else crossval(args)

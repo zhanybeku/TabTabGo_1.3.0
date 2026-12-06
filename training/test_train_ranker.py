@@ -131,3 +131,30 @@ def test_commands(tiny_model, tmp_path):
     assert set(cv_results['overall']) == {'page order', 'lookup table', 'model'}
     assert sum(fold['model']['n'] for fold in cv_results['per_fold'].values()) == 12
     assert len(cv_results['per_fold']) == 3                     # sessions S0, S1, S2
+
+    # one participant held out, with extra (e.g. simulated) examples trained on but never tested on
+    extra_path = tmp_path / 'extra.jsonl'
+    write_jsonl(str(extra_path), [Example(**{**ex.__dict__, 'id': f'simulated:{i}', 'source': 'simulated',
+                                             'group': 'SIM01'}) for i, ex in enumerate(shop_examples(8, seed=3))])
+    cv = tmp_path / 'cv-extra'
+    result = subprocess.run([sys.executable, script, 'crossval', '--model', str(out / 'best'), '--out', str(cv),
+                             '--data', str(gmail_path), '--by', 'group', '--only', 'P1',
+                             '--extra-train', str(extra_path), '--epochs', '1', '--lr', '2e-3', '--k', '5',
+                             '--device', 'cpu'], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert '8 extra training examples' in result.stdout
+    cv_results = json.loads((cv / 'results.json').read_text())
+    assert list(cv_results['per_fold']) == ['P1']
+    assert cv_results['overall']['model']['n'] == 6             # P1's examples only, none of the extra ones
+
+    result = subprocess.run([sys.executable, script, 'crossval', '--model', str(out / 'best'), '--out', str(cv),
+                             '--data', str(gmail_path), '--by', 'group', '--only', 'P9', '--device', 'cpu'],
+                            capture_output=True, text=True)
+    assert result.returncode != 0 and 'matches no group' in result.stderr
+
+
+def test_held_out_names():
+    from train_ranker import held_out
+    assert held_out('P2', None)
+    assert held_out('P1_S3 (P1_S3_tabtabgo.json)', ['P1_S3']) and held_out('P2', ['P2'])
+    assert not held_out('P1_S30 (x.json)', ['P1_S3']) and not held_out('P2', ['P1'])
