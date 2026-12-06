@@ -2,7 +2,7 @@
 """
 train_ranker.py - Trains the ranking model and scores it next to the baselines.
 
-Two commands:
+Three commands:
 
   pretrain   Learn on Mind2Web (train.jsonl), check on its held-out websites (val.jsonl) after every
              epoch, and keep the best model. With --gmail it also reports how that model does on the
@@ -25,7 +25,14 @@ Two commands:
       python3 training/train_ranker.py crossval --by group --only P2 --extra-train data/simulated/rate-0.1.jsonl \\
           --epochs 10 --lr 5e-5 --out runs/sim-rate-0.1
 
-Each run writes results.json (and pretrain, the model in best/). Nothing reads goals unless --use-goal.
+  final      Train one model on every Gmail example (plus --extra-train) and save it for the extension, in
+             model/. Nothing is held out, so it has no test score of its own: the crossval runs with the same
+             settings are the estimate of how it does. Use new participants to evaluate it.
+
+      python3 training/train_ranker.py final --model runs/m2w/best --extra-train data/simulated/rate-0.05.jsonl \\
+          --out runs/final
+
+Each run writes results.json (pretrain also the model in best/, final in model/). Nothing reads goals unless --use-goal.
 """
 
 import argparse
@@ -197,6 +204,28 @@ def crossval(args):
     print(f"written to {os.path.join(args.out, 'results.json')}")
 
 
+# ---------------------------------------------------------------- final
+
+def final(args):
+    examples = read_jsonl(args.data)
+    extra = [ex for path in args.extra_train or [] for ex in read_jsonl(path)]
+    ranker = Ranker(args.model, args.device, args.max_length)
+    print(f'{len(examples)} Gmail examples + {len(extra)} extra; model {args.model} on {ranker.device}, '
+          f'{args.epochs} epoch(s) at lr {args.lr:g}')
+    started = time.time()
+    train(ranker, examples + extra, args.epochs, args.lr, args.k, args.batch, args.use_goal, args.seed)
+    model_dir = os.path.join(args.out, 'model')
+    ranker.save(model_dir)
+    # Scored on its own training examples: a check that training worked, not a result to report
+    seen = model_metrics(ranker, examples, args.use_goal)
+    print(f'on its training examples (sanity check only): {fmt(seen)}')
+    with open(os.path.join(args.out, 'results.json'), 'w') as f:
+        json.dump({'args': vars(args), 'gmail_examples': len(examples), 'extra_examples': len(extra),
+                   'train_minutes': round((time.time() - started) / 60, 1),
+                   'training_set_check': seen}, f, indent=2)
+    print(f'model saved to {model_dir}')
+
+
 # ---------------------------------------------------------------- command line
 
 def main():
@@ -233,8 +262,14 @@ def main():
     p.add_argument('--extra-train', nargs='+', metavar='JSONL',
                    help='more examples to train on in every round, never tested on (e.g. simulate_gmail.py output)')
 
+    p = commands.add_parser('final', help='train on all Gmail examples and save the model for the extension')
+    common(p, epochs=10, lr=5e-5)
+    p.add_argument('--data', default=os.path.join(DATA, 'tabtabgo', 'all.jsonl'))
+    p.add_argument('--extra-train', nargs='+', metavar='JSONL',
+                   help='more examples to train on (e.g. simulate_gmail.py output)')
+
     args = parser.parse_args()
-    pretrain(args) if args.command == 'pretrain' else crossval(args)
+    {'pretrain': pretrain, 'crossval': crossval, 'final': final}[args.command](args)
 
 
 if __name__ == '__main__':

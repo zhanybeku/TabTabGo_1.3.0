@@ -85,6 +85,9 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
   const DETECTION_VALID_MS = 1500;
   const JEV_NO_HISTORY_MODE = "tabtabgo-jev-h0"; // Jev gets the page description and the options only
   const JEV_HISTORY_MODE = "tabtabgo-jev-h5"; // the same, plus the session's last JEV_HISTORY_MAX actions
+  // Our own model (training/serve_ranker.py) instead of Jev, given the same page, history and actions.
+  // Everything else (ordering, prefetch, logging) is shared with the Jev modes.
+  const LOCAL_MODEL_MODE = "tabtabgo-local";
   const JEV_MAX_OPTIONS = 40; // per request; more actions go through a tournament (like jev_replay.py)
   const JEV_LABEL_MAX_CHARS = 80;
   const JEV_HISTORY_MAX = 5;
@@ -128,14 +131,14 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
     }
 
     console.log(
-      isJevMode()
-        ? `🔮 Jev: on (${currentSessionMode})`
-        : `🔮 Jev: off (session mode: ${currentSessionMode || "no active session"})`,
+      isRankingMode()
+        ? `🔮 Ranking: on (${currentSessionMode})`
+        : `🔮 Ranking: off (session mode: ${currentSessionMode || "no active session"})`,
     );
 
     // In Jev mode, Jev ranks the page's actions once (the same request as analysis/jev_replay.py);
     // a region's place is the place of the best action in it
-    if (isJevMode()) {
+    if (isRankingMode()) {
       jevPending = true;
       try {
         currentJevRanking = await getJevRanking();
@@ -279,7 +282,7 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
     console.log(`✅ Selected region: ${selectedRegion.name}`);
     selectedRegionName = selectedRegion.name;
 
-    if (isJevMode()) {
+    if (isRankingMode()) {
       lastJevRegionLog = {
         selectedRegion: selectedRegion.name,
         selectedRank: currentRegionIndex,
@@ -318,7 +321,7 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
     // elements of the same action (e.g. every "Open an email") keep their page order.
     // Otherwise page order. Either way a row's checkbox and star come after the emails.
     const rankOf =
-      isJevMode() && currentJevRanking?.applied
+      isRankingMode() && currentJevRanking?.applied
         ? actionRanker(currentJevRanking)
         : rowControlsLastRanker();
     detectedButtons = orderByRank(detectedButtons, (button) => rankOf(button.element));
@@ -341,11 +344,22 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
 
   /* ========= JEV PREDICTION ========= */
 
-  function isJevMode() {
+  /**
+   * Modes where a model orders the regions and elements: Jev, or our local model
+   */
+  function isRankingMode() {
     return (
       currentSessionMode === JEV_NO_HISTORY_MODE ||
-      currentSessionMode === JEV_HISTORY_MODE
+      currentSessionMode === JEV_HISTORY_MODE ||
+      currentSessionMode === LOCAL_MODEL_MODE
     );
+  }
+
+  /**
+   * Modes whose model is given the session's last actions (the local model was trained with them)
+   */
+  function usesHistory() {
+    return currentSessionMode === JEV_HISTORY_MODE || currentSessionMode === LOCAL_MODEL_MODE;
   }
 
   /**
@@ -387,15 +401,17 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
   async function getJevRanking() {
     refreshPageState();
     const { options } = readPageActions();
-    const history =
-      currentSessionMode === JEV_HISTORY_MODE ? await loadSessionHistory() : [];
-    const state = buildState(pageState, "navigating by keyboard", history);
-    const historyCount =
-      currentSessionMode === JEV_HISTORY_MODE ? history.length : null;
+    const history = usesHistory() ? await loadSessionHistory() : [];
+    const historyCount = usesHistory() ? history.length : null;
+    const local = currentSessionMode === LOCAL_MODEL_MODE;
+    // The local model gets the page, history and actions as they are; the server writes its text
+    const state = local ? { page: pageState, history } : buildState(pageState, "navigating by keyboard", history);
 
-    const key = JSON.stringify([state, options]);
+    const key = JSON.stringify([currentSessionMode, state, options]);
     if (!jevCache.has(key)) {
-      const ranking = requestJevRanking(state, options, historyCount);
+      const ranking = local
+        ? requestLocalRanking(pageState, history, options, historyCount)
+        : requestJevRanking(state, options, historyCount);
       jevCache.set(key, ranking);
       if (jevCache.size > JEV_CACHE_SIZE) {
         jevCache.delete(jevCache.keys().next().value);
@@ -469,13 +485,62 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
   }
 
   /**
+   * Ask the local model (training/serve_ranker.py, through the background) to score the options.
+   * One request scores every option (no tournament: the model scores each action on its own).
+   * Never throws: on any failure (server not running, timeout) applied is false and page order is kept.
+   * Returns the same fields as requestJevRanking, so ordering and logging work unchanged.
+   */
+  async function requestLocalRanking(page, history, options, historyCount) {
+    if (options.length === 0) {
+      return { applied: false, error: "no actions on the page", historyCount };
+    }
+    let response;
+    try {
+      response = await chrome.runtime.sendMessage({ action: "rankLocal", page, history, options });
+    } catch (sendError) {
+      response = { success: false, error: sendError.message };
+    }
+    if (!response?.success) {
+      const error = response?.error || "unknown";
+      console.warn("⚠️ Local model ranking unavailable, using page order:", error);
+      return { applied: false, error, historyCount, optionCount: options.length };
+    }
+
+    const { model, scores, latencyMs, serverMs } = response.data;
+    // Highest score first; equal scores keep page order (sort is stable), like Ranker.rank()
+    const ranking = options
+      .map((action, i) => ({ action, score: scores[i] }))
+      .sort((a, b) => b.score - a.score)
+      .map((item) => item.action);
+    // Softmax probability of the top action, comparable to Jev's confidence
+    const top = Math.max(...scores);
+    const confidence = 1 / scores.reduce((sum, x) => sum + Math.exp(x - top), 0);
+    console.log(
+      `🧠 Local model ranked ${options.length} actions in ${latencyMs}ms, top:`,
+      ranking.slice(0, 3),
+    );
+    return {
+      applied: true,
+      model,
+      confidence,
+      latencyMs,
+      serverMs,
+      requests: 1,
+      inputTokens: null,
+      optionCount: options.length,
+      historyCount,
+      ranking,
+    };
+  }
+
+  /**
    * Ask Jev in advance, a moment after the page changed, so the ranking is ready when Tab is pressed
    */
   function schedulePrefetch() {
-    if (!isJevMode()) return;
+    if (!isRankingMode()) return;
     clearTimeout(prefetchTimeout);
     prefetchTimeout = setTimeout(() => {
-      if (isJevMode() && navigationMode === "none") {
+      if (isRankingMode() && navigationMode === "none") {
         getJevRanking().catch((error) =>
           console.warn("⚠️ Jev prefetch failed:", error),
         );
@@ -780,7 +845,7 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
    * 1 = Jev's top prediction was right (top-1), 1-3 = top-3, null = not ranked or no ranking.
    */
   function jevLogFor(button, index, context, elementText) {
-    if (!isJevMode()) return null;
+    if (!isRankingMode()) return null;
     const { ranking, ...prediction } = currentJevRanking || {
       applied: false,
       error: "no prediction",

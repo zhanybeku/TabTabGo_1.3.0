@@ -2,6 +2,7 @@
 
 import { sessionManager } from './sessionManager.js';
 import { predictNext } from './jevClient.js';
+import { rankLocal, localRankerHealth } from './localRankerClient.js';
 
 // Track the session tab ID
 let sessionTabId = null;
@@ -140,6 +141,15 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 const prediction = await predictNext(request.state, request.criteria);
                 console.log(`🔮 Jev predicted option ${prediction.choice} in ${prediction.latencyMs}ms`);
                 sendResponse({ success: true, data: prediction });
+            }
+            else if (request.action === 'rankLocal') {
+                // Score the page's actions with the local model (TabTabGo + local model mode)
+                const result = await rankLocal(request.page, request.history, request.options);
+                console.log(`🧠 Local model scored ${request.options.length} actions in ${result.latencyMs}ms`);
+                sendResponse({ success: true, data: result });
+            }
+            else if (request.action === 'localRankerHealth') {
+                sendResponse({ success: true, data: { model: await localRankerHealth() } });
             }
             else {
                 console.warn('⚠️ Unknown action:', request.action);

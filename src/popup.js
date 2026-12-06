@@ -10,6 +10,7 @@
     'tabtabgo': 'TabTabGo',
     'tabtabgo-jev-h0': 'TabTabGo + Jev (no history)',
     'tabtabgo-jev-h5': 'TabTabGo + Jev (last 5 actions)',
+    'tabtabgo-local': 'TabTabGo + local model (last 5 actions)',
     // Earlier versions of the Jev modes (kept so old sessions still show a name)
     'tabtabgo-jev': 'TabTabGo + Jev (old: last 5 selections)',
     'tabtabgo-jev-history': 'TabTabGo + Jev + History (old)'
@@ -127,6 +128,18 @@
       const { jevApiKey } = await chrome.storage.local.get(['jevApiKey']);
       if (!jevApiKey) {
         setJevKeyStatus('Save a Jev API key before starting this mode', '#ef4444');
+        return;
+      }
+    }
+
+    // The local model mode needs training/serve_ranker.py running on this computer
+    const localStatus = document.getElementById('local-model-status');
+    localStatus.textContent = '';
+    if (mode === 'tabtabgo-local') {
+      const health = await chrome.runtime.sendMessage({ action: 'localRankerHealth' }).catch(() => null);
+      if (!health?.success) {
+        localStatus.textContent =
+          'Local model server not running: start it with python3 training/serve_ranker.py';
         return;
       }
     }

@@ -50,3 +50,24 @@ If you modify any source files, rebuild the extension so the latest version is p
 ```bash
 npm install
 npm run build
+```
+
+---
+
+## TabTabGo + local model mode
+
+This mode orders regions and elements like the Jev modes, but the ranking comes from our own model,
+which was trained with `training/train_ranker.py final` and runs on this computer. The extension sends the
+page, the session's last 5 actions and the page's actions to a small server at `http://127.0.0.1:8765`,
+which scores every action and sends the scores back. If the server isn't running, the popup won't start
+the session. If the server stops during a session, navigation falls back to page order.
+
+Before a session in this mode, start the server and keep it running:
+
+```bash
+.venv/bin/python training/serve_ranker.py                 # serves runs/final/model
+.venv/bin/python training/serve_ranker.py --model <folder> # or another trained model
+```
+
+Then choose **TabTabGo + local model** in the popup. Each keyboard selection logs the model's
+ranking in the same `jev` field as the Jev modes; its `model` value shows which model made it.

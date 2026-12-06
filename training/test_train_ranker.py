@@ -152,6 +152,16 @@ def test_commands(tiny_model, tmp_path):
                             capture_output=True, text=True)
     assert result.returncode != 0 and 'matches no group' in result.stderr
 
+    # final: every Gmail example plus the extra ones, saved as a model the Ranker can load
+    fin = tmp_path / 'final'
+    result = subprocess.run([sys.executable, script, 'final', '--model', str(out / 'best'), '--out', str(fin),
+                             '--data', str(gmail_path), '--extra-train', str(extra_path), '--epochs', '1',
+                             '--lr', '2e-3', '--k', '5', '--device', 'cpu'], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    fin_results = json.loads((fin / 'results.json').read_text())
+    assert (fin_results['gmail_examples'], fin_results['extra_examples']) == (12, 8)
+    assert len(Ranker(str(fin / 'model'), device='cpu').scores(shop_examples(1)[0])) == 8
+
 
 def test_held_out_names():
     from train_ranker import held_out

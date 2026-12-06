@@ -1,0 +1,133 @@
+run,command,init,epochs,lr,split,test,extra_train,fold,method,n,top1,top3,mrr
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,overall,model,265,0.5094339622641509,0.8113207547169812,0.6766686632724368
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,overall,lookup table,265,0.8150943396226416,0.9169811320754717,0.8748081216477442
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,overall,page order,265,0.0,0.0,0.04958737216412333
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),model,43,0.5581395348837209,0.813953488372093,0.7124031007751938
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),lookup table,43,0.8372093023255814,0.9534883720930233,0.8992248062015503
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),page order,43,0.0,0.0,0.0501920803802047
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),model,43,0.5581395348837209,0.813953488372093,0.7085271317829457
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),lookup table,43,0.8372093023255814,0.9534883720930233,0.8992248062015503
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),page order,43,0.0,0.0,0.05007878982861065
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),model,45,0.4666666666666667,0.8,0.6548148148148147
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),lookup table,45,0.8222222222222222,0.9111111111111111,0.8785185185185185
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),page order,45,0.0,0.0,0.04914905281759547
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),model,42,0.6428571428571429,0.8333333333333334,0.7496031746031746
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),lookup table,42,0.8571428571428571,0.9523809523809523,0.9087301587301587
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),page order,42,0.0,0.0,0.04946816309262206
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),model,42,0.5,0.8333333333333334,0.6770408163265307
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),lookup table,42,0.8571428571428571,0.9523809523809523,0.9087301587301587
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),page order,42,0.0,0.0,0.04928701498326011
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),model,50,0.36,0.78,0.5766296296296296
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),lookup table,50,0.7,0.8,0.7724830447330447
+gmail-from-m2w,crossval,m2w/best,3,2e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),page order,50,0.0,0.0,0.04939162697069549
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,overall,model,265,0.8716981132075472,0.9584905660377359,0.9203096735549565
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,overall,lookup table,265,0.8150943396226416,0.9169811320754717,0.8748081216477442
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,overall,page order,265,0.0,0.0,0.04958737216412333
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),model,43,0.9302325581395349,1.0,0.9612403100775194
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),lookup table,43,0.8372093023255814,0.9534883720930233,0.8992248062015503
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),page order,43,0.0,0.0,0.0501920803802047
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),model,43,0.9302325581395349,0.9767441860465116,0.9593023255813954
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),lookup table,43,0.8372093023255814,0.9534883720930233,0.8992248062015503
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),page order,43,0.0,0.0,0.05007878982861065
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),model,45,0.8222222222222222,0.9555555555555556,0.8962962962962964
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),lookup table,45,0.8222222222222222,0.9111111111111111,0.8785185185185185
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),page order,45,0.0,0.0,0.04914905281759547
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),model,42,0.9523809523809523,1.0,0.9761904761904762
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),lookup table,42,0.8571428571428571,0.9523809523809523,0.9087301587301587
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),page order,42,0.0,0.0,0.04946816309262206
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),model,42,0.9523809523809523,1.0,0.9761904761904762
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),lookup table,42,0.8571428571428571,0.9523809523809523,0.9087301587301587
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),page order,42,0.0,0.0,0.04928701498326011
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),model,50,0.68,0.84,0.7793079365079365
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),lookup table,50,0.7,0.8,0.7724830447330447
+gmail-from-m2w-long,crossval,m2w/best,10,5e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),page order,50,0.0,0.0,0.04939162697069549
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,overall,model,265,0.3622641509433962,0.7018867924528301,0.5460395359779086
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,overall,lookup table,265,0.8150943396226416,0.9169811320754717,0.8748081216477442
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,overall,page order,265,0.0,0.0,0.04958737216412333
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),model,43,0.4418604651162791,0.7209302325581395,0.5949748116300784
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),lookup table,43,0.8372093023255814,0.9534883720930233,0.8992248062015503
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),page order,43,0.0,0.0,0.0501920803802047
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),model,43,0.3953488372093023,0.7209302325581395,0.5725036913990402
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),lookup table,43,0.8372093023255814,0.9534883720930233,0.8992248062015503
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),page order,43,0.0,0.0,0.05007878982861065
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),model,45,0.3111111111111111,0.6888888888888889,0.5036191150897034
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),lookup table,45,0.8222222222222222,0.9111111111111111,0.8785185185185185
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),page order,45,0.0,0.0,0.04914905281759547
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),model,42,0.40476190476190477,0.7142857142857143,0.5785619803476946
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),lookup table,42,0.8571428571428571,0.9523809523809523,0.9087301587301587
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),page order,42,0.0,0.0,0.04946816309262206
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),model,42,0.35714285714285715,0.7142857142857143,0.5498648177219605
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),lookup table,42,0.8571428571428571,0.9523809523809523,0.9087301587301587
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),page order,42,0.0,0.0,0.04928701498326011
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),model,50,0.28,0.66,0.48884231411862994
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),lookup table,50,0.7,0.8,0.7724830447330447
+gmail-from-scratch,crossval,ms-marco-MiniLM-L6-v2,3,2e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),page order,50,0.0,0.0,0.04939162697069549
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,overall,model,265,0.8716981132075472,0.9584905660377359,0.9220737438661967
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,overall,lookup table,265,0.8150943396226416,0.9169811320754717,0.8748081216477442
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,overall,page order,265,0.0,0.0,0.04958737216412333
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),model,43,0.9069767441860465,0.9767441860465116,0.9476744186046512
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),lookup table,43,0.8372093023255814,0.9534883720930233,0.8992248062015503
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S1 (P1_S1_trackpad_2026-10-26_15-03-09.json),page order,43,0.0,0.0,0.0501920803802047
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),model,43,0.9302325581395349,0.9767441860465116,0.9593023255813954
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),lookup table,43,0.8372093023255814,0.9534883720930233,0.8992248062015503
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S2 (P1_S2_tabtabgo_2026-10-26_15-07-51.json),page order,43,0.0,0.0,0.05007878982861065
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),model,45,0.8444444444444444,0.9777777777777777,0.912962962962963
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),lookup table,45,0.8222222222222222,0.9111111111111111,0.8785185185185185
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S3 (P1_S3_tabtabgo-jev-h0_2026-10-26_15-12-25.json),page order,45,0.0,0.0,0.04914905281759547
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),model,42,0.9523809523809523,1.0,0.9761904761904762
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),lookup table,42,0.8571428571428571,0.9523809523809523,0.9087301587301587
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S4 (P1_S4_tabtabgo-jev-h5_2026-10-26_15-15-50.json),page order,42,0.0,0.0,0.04946816309262206
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),model,42,0.9523809523809523,1.0,0.9761904761904762
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),lookup table,42,0.8571428571428571,0.9523809523809523,0.9087301587301587
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P1_S5 (P1_S5_tabtabgo-jev-h5_2026-10-26_15-19-30.json),page order,42,0.0,0.0,0.04928701498326011
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),model,50,0.68,0.84,0.7853241758241758
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),lookup table,50,0.7,0.8,0.7724830447330447
+gmail-from-scratch-long,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,session,all,,P2_S1 (P2_S1_tabtabgo-jev-h5_2026-10-26_15-28-08.json),page order,50,0.0,0.0,0.04939162697069549
+m2w,pretrain,ms-marco-MiniLM-L6-v2,2,3e-05,,all,,epoch0:val,model,450,0.0044444444444444444,0.04,0.05948410083586122
+m2w,pretrain,ms-marco-MiniLM-L6-v2,2,3e-05,,all,,epoch0:gmail_zero_shot,model,265,0.04150943396226415,0.2528301886792453,0.1830952683702474
+m2w,pretrain,ms-marco-MiniLM-L6-v2,2,3e-05,,all,,epoch1:val,model,450,0.14222222222222222,0.28888888888888886,0.258912157641032
+m2w,pretrain,ms-marco-MiniLM-L6-v2,2,3e-05,,all,,epoch1:gmail_zero_shot,model,265,0.0,0.07924528301886792,0.08055089739375278
+m2w,pretrain,ms-marco-MiniLM-L6-v2,2,3e-05,,all,,epoch2:val,model,450,0.17555555555555555,0.3111111111111111,0.289077752318562
+m2w,pretrain,ms-marco-MiniLM-L6-v2,2,3e-05,,all,,epoch2:gmail_zero_shot,model,265,0.0,0.0830188679245283,0.09770522097922697
+m2w-sim-rate-0.05,crossval,m2w/best,10,5e-05,group,P2,rate-0.05.jsonl,overall,model,50,0.74,0.86,0.8140384615384616
+m2w-sim-rate-0.05,crossval,m2w/best,10,5e-05,group,P2,rate-0.05.jsonl,overall,lookup table,50,0.7,0.82,0.7829722222222222
+m2w-sim-rate-0.05,crossval,m2w/best,10,5e-05,group,P2,rate-0.05.jsonl,overall,page order,50,0.0,0.0,0.04939162697069549
+m2w-sim-rate-0.05,crossval,m2w/best,10,5e-05,group,P2,rate-0.05.jsonl,P2,model,50,0.74,0.86,0.8140384615384616
+m2w-sim-rate-0.05,crossval,m2w/best,10,5e-05,group,P2,rate-0.05.jsonl,P2,lookup table,50,0.7,0.82,0.7829722222222222
+m2w-sim-rate-0.05,crossval,m2w/best,10,5e-05,group,P2,rate-0.05.jsonl,P2,page order,50,0.0,0.0,0.04939162697069549
+p1-only,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,,overall,model,50,0.68,0.84,0.7853241758241758
+p1-only,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,,overall,lookup table,50,0.7,0.8,0.7724830447330447
+p1-only,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,,overall,page order,50,0.0,0.0,0.04939162697069549
+p1-only,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,,P2,model,50,0.68,0.84,0.7853241758241758
+p1-only,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,,P2,lookup table,50,0.7,0.8,0.7724830447330447
+p1-only,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,,P2,page order,50,0.0,0.0,0.04939162697069549
+sim-rate-0,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.jsonl,overall,model,50,0.74,0.84,0.8127375957375957
+sim-rate-0,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.jsonl,overall,lookup table,50,0.7,0.8,0.7724830447330447
+sim-rate-0,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.jsonl,overall,page order,50,0.0,0.0,0.04939162697069549
+sim-rate-0,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.jsonl,P2,model,50,0.74,0.84,0.8127375957375957
+sim-rate-0,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.jsonl,P2,lookup table,50,0.7,0.8,0.7724830447330447
+sim-rate-0,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.jsonl,P2,page order,50,0.0,0.0,0.04939162697069549
+sim-rate-0.05,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.05.jsonl,overall,model,50,0.76,0.9,0.8356495726495727
+sim-rate-0.05,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.05.jsonl,overall,lookup table,50,0.7,0.82,0.7829722222222222
+sim-rate-0.05,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.05.jsonl,overall,page order,50,0.0,0.0,0.04939162697069549
+sim-rate-0.05,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.05.jsonl,P2,model,50,0.76,0.9,0.8356495726495727
+sim-rate-0.05,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.05.jsonl,P2,lookup table,50,0.7,0.82,0.7829722222222222
+sim-rate-0.05,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.05.jsonl,P2,page order,50,0.0,0.0,0.04939162697069549
+sim-rate-0.1,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.1.jsonl,overall,model,50,0.74,0.88,0.8218181818181819
+sim-rate-0.1,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.1.jsonl,overall,lookup table,50,0.7,0.8,0.7813055555555556
+sim-rate-0.1,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.1.jsonl,overall,page order,50,0.0,0.0,0.04939162697069549
+sim-rate-0.1,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.1.jsonl,P2,model,50,0.74,0.88,0.8218181818181819
+sim-rate-0.1,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.1.jsonl,P2,lookup table,50,0.7,0.8,0.7813055555555556
+sim-rate-0.1,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.1.jsonl,P2,page order,50,0.0,0.0,0.04939162697069549
+sim-rate-0.2,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.2.jsonl,overall,model,50,0.72,0.86,0.815929292929293
+sim-rate-0.2,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.2.jsonl,overall,lookup table,50,0.7,0.8,0.7813055555555556
+sim-rate-0.2,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.2.jsonl,overall,page order,50,0.0,0.0,0.04939162697069549
+sim-rate-0.2,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.2.jsonl,P2,model,50,0.72,0.86,0.815929292929293
+sim-rate-0.2,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.2.jsonl,P2,lookup table,50,0.7,0.8,0.7813055555555556
+sim-rate-0.2,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.2.jsonl,P2,page order,50,0.0,0.0,0.04939162697069549
+sim-rate-0.3,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.3.jsonl,overall,model,50,0.72,0.9,0.8178888888888889
+sim-rate-0.3,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.3.jsonl,overall,lookup table,50,0.7,0.8,0.7793055555555556
+sim-rate-0.3,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.3.jsonl,overall,page order,50,0.0,0.0,0.04939162697069549
+sim-rate-0.3,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.3.jsonl,P2,model,50,0.72,0.9,0.8178888888888889
+sim-rate-0.3,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.3.jsonl,P2,lookup table,50,0.7,0.8,0.7793055555555556
+sim-rate-0.3,crossval,ms-marco-MiniLM-L6-v2,10,5e-05,group,P2,rate-0.3.jsonl,P2,page order,50,0.0,0.0,0.04939162697069549
