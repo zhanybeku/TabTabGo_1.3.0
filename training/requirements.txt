@@ -1,5 +1,0 @@
-# python3 -m pip install -r training/requirements.txt
-lxml
-pytest
-torch
-transformers

@@ -1,0 +1,6 @@
+# From the repo root: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+# Pinned to the versions runs/final/model was trained with (Python 3.12), so a new venv loads it the same way
+lxml==6.2.0
+pytest==9.2.0
+torch==2.15.0
+transformers==5.24.1

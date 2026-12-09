@@ -62,6 +62,14 @@ page, the session's last 5 actions and the page's actions to a small server at `
 which scores every action and sends the scores back. If the server isn't running, the popup won't start
 the session. If the server stops during a session, navigation falls back to page order.
 
+On a new computer, set it up once from the repo root. `runs/` is not in git (the model was trained on
+participants' sessions), so copy the `runs/final` folder over yourself:
+
+```bash
+python3 -m venv .venv                         # Python 3.12
+.venv/bin/pip install -r requirements.txt
+```
+
 Before a session in this mode, start the server and keep it running:
 
 ```bash

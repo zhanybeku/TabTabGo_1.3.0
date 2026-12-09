@@ -109,7 +109,7 @@ The raw files go in `data/raw/`, which `.gitignore` keeps out of git with the re
 
 ## Training and scoring
 
-`python3 -m pip install -r training/requirements.txt` (PyTorch and transformers), then:
+`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt` (PyTorch and transformers), then:
 
 ```bash
 # 1. Learn on Mind2Web: checks itself on the held-out websites after each epoch, keeps the best model
