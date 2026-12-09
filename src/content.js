@@ -6,7 +6,7 @@ import {
   extractPageWideCandidates,
 } from "./tabtabgologic/expandedCandidateExtractor.js";
 import { isVisible, roleOf } from "./tabtabgologic/pageReader.js";
-import { redact } from "./tabtabgologic/redaction.js";
+import { redact, redactUnmatchedClick } from "./tabtabgologic/redaction.js";
 import { logUserSelection } from "./inMemoryLogger.js";
 import {
   createOptionOutline,
@@ -856,7 +856,8 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
 
   /**
    * The interactive element a mouse click landed in, and its text: logged (loggedText) and redacted
-   * (for buildClickContext, which compares it with the redacted candidate labels)
+   * (for buildClickContext, which compares it with the redacted candidate labels). fromPage: the text is
+   * the element's text content, not a name (see unmatchedClickText).
    */
   function describeClickTarget(clickedElement) {
     let targetElement = clickedElement;
@@ -868,11 +869,14 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
       if (interactive) targetElement = interactive;
     }
 
-    const text =
+    const name =
       targetElement.getAttribute("aria-label") ||
       targetElement.getAttribute("data-tooltip") ||
-      targetElement.title ||
-      targetElement.textContent?.trim() ||
+      targetElement.title;
+    const pageText = targetElement.textContent?.trim();
+    const text =
+      name ||
+      pageText ||
       targetElement.alt ||
       targetElement.tagName.toLowerCase(); // not .value: that is what was typed
 
@@ -881,7 +885,18 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
       targetElement,
       elementText: loggedText(text, targetElement).slice(0, 100),
       matchText: redact(text, targetElement).slice(0, 100),
+      fromPage: !name && Boolean(pageText),
     };
+  }
+
+  /**
+   * The logged text of a mouse click once its context is known: in free recording, the page's text
+   * under a click on no candidate is not kept (redactUnmatchedClick)
+   */
+  function unmatchedClickText(elementText, fromPage, context) {
+    return currentSessionMode === RECORD_MODE
+      ? redactUnmatchedClick(elementText, fromPage, context.clickedCandidateIndex)
+      : elementText;
   }
 
   /**
@@ -1931,19 +1946,20 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
           return;
         }
 
-        const { targetElement, elementText, matchText } =
+        const { targetElement, elementText, matchText, fromPage } =
           describeClickTarget(clickedElement);
 
         // Store for potential click event. Context is captured now, before the click changes the page
+        const context = buildClickContext(
+          extractPageCandidates(),
+          clickedElement,
+          matchText,
+        );
         lastMouseDownData = {
           timestamp: Date.now(),
           element: targetElement,
-          elementText: elementText,
-          context: buildClickContext(
-            extractPageCandidates(),
-            clickedElement,
-            matchText,
-          ),
+          elementText: unmatchedClickText(elementText, fromPage, context),
+          context: context,
         };
         mouseDownLogged = false; // Reset flag
 
@@ -2090,8 +2106,8 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
             console.log("✓ Using mousedown data");
           } else {
             // Fallback to extracting from click event
-            let matchText;
-            ({ targetElement, elementText, matchText } =
+            let matchText, fromPage;
+            ({ targetElement, elementText, matchText, fromPage } =
               describeClickTarget(clickedElement));
 
             context = buildClickContext(
@@ -2099,6 +2115,7 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
               clickedElement,
               matchText,
             );
+            elementText = unmatchedClickText(elementText, fromPage, context);
           }
 
           // Build selector

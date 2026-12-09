@@ -47,6 +47,8 @@ Differences from TabTab Go's record mode:
     `Email text`, a person's name (sender, recipients) → `Person`
   - attachment names are dropped (`Preview attachment`), the account button becomes `Google Account`,
     any other email address `[email]`
+  - a click on no option, whose text was read from the page (e.g. a collapsed message in a
+    conversation), is logged as `Page text`
   - Gmail's own buttons, folders and the participant's labels keep their names
 
   The scripts turn rows into `open-email` and attachments into `preview-attachment` etc. as before;

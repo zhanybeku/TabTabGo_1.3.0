@@ -10,6 +10,7 @@
 //   - an open conversation's subject -> EMAIL_TEXT_LABEL; a person's name (sender, recipients) -> PERSON_LABEL
 //   - attachment file names are dropped ("Preview attachment report.pdf" -> "Preview attachment")
 //   - the account button's name and address -> "Google Account"; any other email address -> "[email]"
+//   - a click on no candidate, logged with the page's text under it -> PAGE_TEXT_LABEL (redactUnmatchedClick)
 import { roleOf } from "./pageReader.js";
 
 // Must stay longer than ROW_LABEL_MIN_CHARS (20) in pageActions.js / click_tables.py: a "Starred" next
@@ -18,6 +19,7 @@ export const EMAIL_ROW_LABEL = "Email row (sender, subject, snippet)";
 export const EMAIL_LINK_LABEL = "Link in email";
 export const EMAIL_TEXT_LABEL = "Email text";
 export const PERSON_LABEL = "Person";
+export const PAGE_TEXT_LABEL = "Page text";
 
 // Gmail's account button is labelled "Google Account: Jane Doe (jane@example.com)"; cleanLabel()
 // (pageActions.js) and click_tables.py reduce that label to "Google Account" too
@@ -54,4 +56,18 @@ export function redact(text, element = null) {
   if (inside(SUBJECT)) return EMAIL_TEXT_LABEL;
   if (inside(PERSON)) return PERSON_LABEL;
   return text.replace(ATTACHMENT, "$1").replace(EMAIL_ADDRESS, "[email]");
+}
+
+/**
+ * The text logged for a click, once it is known whether it landed on a candidate. A click on none of
+ * them whose text was read from the page (not a name: aria-label, tooltip, title) logs whatever was
+ * under the cursor, e.g. a collapsed message of a conversation ("Fyi. Begin forwarded message: ..."),
+ * so it becomes PAGE_TEXT_LABEL. The scripts get no action from such a click's text on Gmail anyway.
+ * @param {string} text - the clicked text, already redact()ed
+ * @param {boolean} fromPage - whether it is the element's text content
+ * @param {number} clickedIndex - the click context's clickedCandidateIndex (-1: no candidate)
+ */
+export function redactUnmatchedClick(text, fromPage, clickedIndex) {
+  if (globalThis.location?.hostname !== "mail.google.com") return text;
+  return fromPage && clickedIndex < 0 ? PAGE_TEXT_LABEL : text;
 }

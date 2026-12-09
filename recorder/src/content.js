@@ -9,7 +9,7 @@ import {
   extractOnScreenCandidates,
 } from "../../src/tabtabgologic/expandedCandidateExtractor.js";
 import { isVisible, roleOf } from "../../src/tabtabgologic/pageReader.js";
-import { redact } from "../../src/tabtabgologic/redaction.js";
+import { redact, redactUnmatchedClick } from "../../src/tabtabgologic/redaction.js";
 
 (function () {
   "use strict";
@@ -198,17 +198,30 @@ import { redact } from "../../src/tabtabgologic/redaction.js";
       if (interactive) targetElement = interactive;
     }
 
-    const elementText = redact(
+    const name =
       targetElement.getAttribute("aria-label") ||
-        targetElement.getAttribute("data-tooltip") ||
-        targetElement.title ||
-        targetElement.textContent?.trim() ||
-        targetElement.alt ||
-        targetElement.tagName.toLowerCase(), // not .value: that is what was typed
+      targetElement.getAttribute("data-tooltip") ||
+      targetElement.title;
+    const pageText = targetElement.textContent?.trim();
+    const elementText = redact(
+      name || pageText || targetElement.alt || targetElement.tagName.toLowerCase(), // not .value: what was typed
       targetElement,
     ).slice(0, 100);
 
-    return { targetElement, elementText };
+    return { targetElement, elementText, fromPage: !name && Boolean(pageText) };
+  }
+
+  /**
+   * A click with its context: the text of a click on no candidate, read from the page, is not kept
+   */
+  function clickWithContext(clickedElement) {
+    const { elementText, fromPage } = describeTarget(clickedElement);
+    // Context is captured now, before the click changes the page
+    const context = buildClickContext(extractPageCandidates(), clickedElement, elementText);
+    return {
+      elementText: redactUnmatchedClick(elementText, fromPage, context.clickedCandidateIndex),
+      context,
+    };
   }
 
   function logClick(elementText, context) {
@@ -232,13 +245,7 @@ import { redact } from "../../src/tabtabgologic/redaction.js";
 
   function onMouseDown(event) {
     if (!recording) return;
-    const { elementText } = describeTarget(event.target);
-    // Context is captured now, before the click changes the page
-    lastMouseDown = {
-      timestamp: Date.now(),
-      elementText: elementText,
-      context: buildClickContext(extractPageCandidates(), event.target, elementText),
-    };
+    lastMouseDown = { timestamp: Date.now(), ...clickWithContext(event.target) };
     mouseDownLogged = false;
   }
 
@@ -260,8 +267,7 @@ import { redact } from "../../src/tabtabgologic/redaction.js";
     if (lastMouseDown && Date.now() - lastMouseDown.timestamp < MOUSEDOWN_VALID_MS) {
       ({ elementText, context } = lastMouseDown);
     } else {
-      ({ elementText } = describeTarget(event.target));
-      context = buildClickContext(extractPageCandidates(), event.target, elementText);
+      ({ elementText, context } = clickWithContext(event.target));
     }
 
     mouseDownLogged = true;
