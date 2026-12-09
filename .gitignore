@@ -31,3 +31,6 @@ runs/
 *.pt
 *.pth
 *.ckpt
+
+# Recorder zips sent to participants (rebuilt from recorder/)
+recorder/*.zip

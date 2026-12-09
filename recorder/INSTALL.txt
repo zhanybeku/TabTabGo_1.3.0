@@ -1,0 +1,61 @@
+TabTab Go Recorder - how to install and record
+==============================================
+
+This Chrome extension records your mouse clicks in Gmail and saves them to a file
+on your computer. Nothing is sent over the internet: you decide whether to send
+the file to the researcher.
+
+
+1. INSTALL (once)
+
+  a. Unzip the file you received. You get a folder named "TabTab Go Recorder".
+     Put it somewhere it can stay, for example in Documents. Don't delete or move
+     it later: Chrome loads the recorder from it.
+  b. In Chrome, open this address:  chrome://extensions
+  c. Turn on "Developer mode" (switch in the top-right corner).
+  d. Click "Load unpacked" and choose the "TabTab Go Recorder" folder.
+  e. Click the puzzle-piece icon next to the address bar and pin
+     "TabTab Go Recorder", so its icon stays visible.
+  f. Reload any Gmail tab that is already open.
+
+
+2. RECORD
+
+  a. Open Gmail.
+  b. Click the recorder's icon, type the participant number you were given,
+     and click "Start recording". The icon shows a red "REC" while recording.
+  c. Use Gmail as you normally would.
+  d. When you're done, click the icon and then "Stop and save". The file is saved
+     to your Downloads folder with a name like  P7_S1_record_2026-12-08_14-03-22.json
+  e. Send that file to the researcher.
+
+  You can close the popup while recording; recording continues, even if you close
+  Chrome and open it again. If you don't want to keep a recording, click
+  "Discard this recording" instead of "Stop and save".
+
+
+3. WHAT IS RECORDED
+
+  For every click in Gmail:
+  - the time, and how far the mouse moved since the last click
+  - the text or label of what you clicked (for example "Inbox", "Send", or an
+    email's subject line)
+  - the labels of the buttons, links and emails visible on screen at that moment
+    (these can include email subjects, senders and the first words of emails)
+  - which kind of page you were on (for example: Inbox, an open email, writing a message)
+
+  NOT recorded: your keystrokes, attachments, or anything outside Gmail.
+  (A click inside a message you are writing can record a few of its words as the
+  label of what you clicked.)
+
+  Your own name and email address (on Gmail's account button) are left out, and
+  any email address on screen is saved as [email].
+
+  You can open the saved file in any text editor to see exactly what it contains
+  before you send it.
+
+
+4. REMOVE
+
+  Go to chrome://extensions and click "Remove" under TabTab Go Recorder.
+  Then you can delete the folder.

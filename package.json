@@ -5,7 +5,9 @@
   "private": true,
   "scripts": {
     "build": "vite build",
-    "dev": "vite"
+    "dev": "vite",
+    "build:recorder": "vite build --config recorder/vite.config.js",
+    "zip:recorder": "sh recorder/package.sh"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
