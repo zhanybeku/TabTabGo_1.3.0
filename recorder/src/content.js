@@ -9,6 +9,7 @@ import {
   extractOnScreenCandidates,
 } from "../../src/tabtabgologic/expandedCandidateExtractor.js";
 import { isVisible, roleOf } from "../../src/tabtabgologic/pageReader.js";
+import { redact } from "../../src/tabtabgologic/redaction.js";
 
 (function () {
   "use strict";
@@ -18,18 +19,8 @@ import { isVisible, roleOf } from "../../src/tabtabgologic/pageReader.js";
   const MOUSEDOWN_VALID_MS = 500; // a click this soon after a mousedown uses the mousedown's data
   const CLICK_WAIT_MS = 100; // after a mouseup, how long to wait for a click before logging the mouseup
 
-  // Participants record in their own accounts, so their name and address are kept out of the file.
-  // Gmail's account button is labelled "Google Account: Jane Doe (jane@example.com)"; TabTab Go's
-  // cleanLabel() (pageActions.js) and click_tables.py already reduce that label to "Google Account",
-  // so the recorded label gives the same action. Any other email address becomes "[email]".
-  const ACCOUNT_BUTTON = 'a[href*="accounts.google.com/SignOutOptions"]';
-  const ACCOUNT_LABEL = /^\s*Google Account:/;
-  const EMAIL_ADDRESS = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*/gu;
-
-  function redact(text, element = null) {
-    if (ACCOUNT_LABEL.test(text) || element?.closest?.(ACCOUNT_BUTTON)) return "Google Account";
-    return text.replace(EMAIL_ADDRESS, "[email]");
-  }
+  // Participants record in their own accounts: labels and clicked text go through redact()
+  // (src/tabtabgologic/redaction.js), the same as in TabTab Go
 
   let recording = false;
 
@@ -213,8 +204,7 @@ import { isVisible, roleOf } from "../../src/tabtabgologic/pageReader.js";
         targetElement.title ||
         targetElement.textContent?.trim() ||
         targetElement.alt ||
-        targetElement.value ||
-        targetElement.tagName.toLowerCase(),
+        targetElement.tagName.toLowerCase(), // not .value: that is what was typed
       targetElement,
     ).slice(0, 100);
 

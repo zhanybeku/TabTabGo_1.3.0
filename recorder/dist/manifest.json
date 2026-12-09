@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TabTab Go Recorder",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Records your mouse clicks in Gmail and saves them to a JSON file on your computer. Nothing is sent over the internet.",
   "icons": {
     "16": "icons/icon16.png",

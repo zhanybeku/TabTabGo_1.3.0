@@ -37,12 +37,24 @@ Differences from TabTab Go's record mode:
 - only `https://mail.google.com/*` is recorded (change `matches` and `host_permissions` in `manifest.json`
   to widen it)
 - no sync screen (`syncData: null`)
-- participants record in their own accounts, so labels are redacted as they are recorded: Gmail's
-  account button (`Google Account: <name> (<address>)`) becomes `Google Account`, which is what
-  `cleanLabel()` / `click_tables.py` turn it into anyway, and any other email address becomes `[email]`
+- participants record in their own accounts, so the contents of their emails are kept out of the file
+  (from 1.0.2; before, only email addresses and the account name). Labels and clicked text go through
+  `redact()` in `src/tabtabgologic/redaction.js`, which TabTab Go uses too:
+  - an email row, and the subject link inside it → `Email row (sender, subject, snippet)`. It must stay
+    longer than 20 characters: `ROW_LABEL_MIN_CHARS` tells a row's star from the Starred folder by its
+    neighbours' length. The row's star and buttons (Unsubscribe) keep their labels
+  - a link or button in a message's body → `Link in email`, other text of the body and the subject →
+    `Email text`, a person's name (sender, recipients) → `Person`
+  - attachment names are dropped (`Preview attachment`), the account button becomes `Google Account`,
+    any other email address `[email]`
+  - Gmail's own buttons, folders and the participant's labels keep their names
+
+  The scripts turn rows into `open-email` and attachments into `preview-attachment` etc. as before;
+  a link in a message is now one action, `Link in email`, instead of one per link text.
 
 ## Code shared with TabTab Go
 
-- The candidate extractor is imported from `src/tabtabgologic/` at build time, so the candidates match.
+- The candidate extractor and `redaction.js` are imported from `src/tabtabgologic/` at build time, so the
+  candidates and their labels match.
 - The click capture and `buildClickContext()` / `getPageState()` are copied from `src/content.js`
   into `recorder/src/content.js`. If you change them there, change them here too.

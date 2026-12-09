@@ -37,15 +37,19 @@ const first = new JSDOM("<!DOCTYPE html><body></body>");
 polyfill(first.window);
 globalThis.document = first.window.document;
 const { roleOf, nameOf, isInteractive } = await import(new URL("../src/tabtabgologic/pageReader.js", here));
+// Not Gmail here, so redact() leaves every label as it is (as labels.py does)
+const { redact } = await import(new URL("../src/tabtabgologic/redaction.js", here));
 
 // candidateLabel() lives inside content.js's closure: take its source text, so a change there shows up here
 const contentJs = readFileSync(new URL("../src/content.js", here), "utf8");
 const start = contentJs.indexOf("function candidateLabel(button) {");
 const end = contentJs.indexOf("\n  }\n", start) + 4;
 const JEV_LABEL_MAX_CHARS = Number(contentJs.match(/JEV_LABEL_MAX_CHARS = (\d+)/)[1]);
-const candidateLabel = new Function("JEV_LABEL_MAX_CHARS", `${contentJs.slice(start, end)}; return candidateLabel;`)(
-  JEV_LABEL_MAX_CHARS,
-);
+const candidateLabel = new Function(
+  "JEV_LABEL_MAX_CHARS",
+  "redact",
+  `${contentJs.slice(start, end)}; return candidateLabel;`,
+)(JEV_LABEL_MAX_CHARS, redact);
 
 // The fields of extractFeatures() (expandedCandidateExtractor.js) that candidateLabel reads.
 // extractFeatures uses textContent; innerText here (as in labels.py). It only matters for elements

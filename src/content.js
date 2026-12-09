@@ -6,6 +6,7 @@ import {
   extractPageWideCandidates,
 } from "./tabtabgologic/expandedCandidateExtractor.js";
 import { isVisible, roleOf } from "./tabtabgologic/pageReader.js";
+import { redact } from "./tabtabgologic/redaction.js";
 import { logUserSelection } from "./inMemoryLogger.js";
 import {
   createOptionOutline,
@@ -821,23 +822,66 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
   }
 
   /**
-   * Visible label of a candidate, e.g. "Send" or "Project update — Hi all..."
+   * Visible label of a candidate, e.g. "Send" or "Compose", with the contents of emails replaced
+   * (redaction.js): an email row is "Email row (sender, subject, snippet)", a link in a message
+   * "Link in email". Logged, and what Jev and the local model rank.
    * Dynamic detection provides the accessible name (features.name); the Gmail rules don't.
    */
   function candidateLabel(button) {
     const f = button.features || {};
-    return (
+    // Redacted before it is shortened, so a cut can't leave part of an address behind
+    return redact(
       f.name ||
-      f.ariaLabel ||
-      f.tooltip ||
-      f.text ||
-      f.title ||
-      f.tagName ||
-      ""
+        f.ariaLabel ||
+        f.tooltip ||
+        f.text ||
+        f.title ||
+        f.tagName ||
+        "",
+      button.element,
     )
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, JEV_LABEL_MAX_CHARS);
+  }
+
+  /**
+   * The text logged for a click on an element: redacted (redaction.js) in free recording. Study tasks
+   * keep it as it is: they run in the study's test account, and their steps are checked against it
+   * (sessionManager.matchesTarget: "Hello there! — ..." is an email row).
+   */
+  function loggedText(text, element) {
+    return currentSessionMode === RECORD_MODE ? redact(text, element) : text;
+  }
+
+  /**
+   * The interactive element a mouse click landed in, and its text: logged (loggedText) and redacted
+   * (for buildClickContext, which compares it with the redacted candidate labels)
+   */
+  function describeClickTarget(clickedElement) {
+    let targetElement = clickedElement;
+    const interactiveTags = ["BUTTON", "A", "INPUT", "SELECT", "TEXTAREA", "IMG"];
+    if (!interactiveTags.includes(clickedElement.tagName)) {
+      const interactive = clickedElement.closest(
+        'button, a, img, [role="button"], [role="link"], [onclick], [tabindex]',
+      );
+      if (interactive) targetElement = interactive;
+    }
+
+    const text =
+      targetElement.getAttribute("aria-label") ||
+      targetElement.getAttribute("data-tooltip") ||
+      targetElement.title ||
+      targetElement.textContent?.trim() ||
+      targetElement.alt ||
+      targetElement.tagName.toLowerCase(); // not .value: that is what was typed
+
+    // Redacted before it is shortened, so a cut can't leave part of an address behind
+    return {
+      targetElement,
+      elementText: loggedText(text, targetElement).slice(0, 100),
+      matchText: redact(text, targetElement).slice(0, 100),
+    };
   }
 
   /**
@@ -1454,11 +1498,12 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
 
     // Context from the whole page (like mouse clicks), not just this region: the analysis
     // and Jev's history read a click's action from the page's elements around it
-    const elementText = button.text || button.features?.text || "";
+    const text = button.text || button.features?.text || "";
+    const matchText = redact(text, button.element);
     const context = buildClickContext(
       extractPageCandidates(),
       button.element,
-      elementText,
+      matchText,
     );
 
     await logUserSelection(
@@ -1471,9 +1516,10 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
       enterPressCount,
       tabPressCountSinceLastClick,
       enterPressCountSinceLastClick,
-      jevLogFor(button, currentIndex, context, elementText),
+      jevLogFor(button, currentIndex, context, matchText),
       selectedRegionName,
       context,
+      loggedText(text, button.element),
     );
 
     // Reset per-interaction counters only
@@ -1885,35 +1931,8 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
           return;
         }
 
-        // Find interactive element
-        let targetElement = clickedElement;
-        const interactiveTags = [
-          "BUTTON",
-          "A",
-          "INPUT",
-          "SELECT",
-          "TEXTAREA",
-          "IMG",
-        ];
-
-        if (!interactiveTags.includes(clickedElement.tagName)) {
-          const interactive = clickedElement.closest(
-            'button, a, img, [role="button"], [role="link"], [onclick], [tabindex]',
-          );
-          if (interactive) {
-            targetElement = interactive;
-          }
-        }
-
-        // Extract text
-        const elementText =
-          targetElement.getAttribute("aria-label") ||
-          targetElement.getAttribute("data-tooltip") ||
-          targetElement.title ||
-          targetElement.textContent?.trim().slice(0, 100) ||
-          targetElement.alt ||
-          targetElement.value ||
-          targetElement.tagName.toLowerCase();
+        const { targetElement, elementText, matchText } =
+          describeClickTarget(clickedElement);
 
         // Store for potential click event. Context is captured now, before the click changes the page
         lastMouseDownData = {
@@ -1923,7 +1942,7 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
           context: buildClickContext(
             extractPageCandidates(),
             clickedElement,
-            elementText,
+            matchText,
           ),
         };
         mouseDownLogged = false; // Reset flag
@@ -2071,37 +2090,14 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
             console.log("✓ Using mousedown data");
           } else {
             // Fallback to extracting from click event
-            const interactiveTags = [
-              "BUTTON",
-              "A",
-              "INPUT",
-              "SELECT",
-              "TEXTAREA",
-              "IMG",
-            ];
-
-            if (!interactiveTags.includes(clickedElement.tagName)) {
-              const interactive = clickedElement.closest(
-                'button, a, img, [role="button"], [role="link"], [onclick], [tabindex]',
-              );
-              if (interactive) {
-                targetElement = interactive;
-              }
-            }
-
-            elementText =
-              targetElement.getAttribute("aria-label") ||
-              targetElement.getAttribute("data-tooltip") ||
-              targetElement.title ||
-              targetElement.textContent?.trim().slice(0, 100) ||
-              targetElement.alt ||
-              targetElement.value ||
-              targetElement.tagName.toLowerCase();
+            let matchText;
+            ({ targetElement, elementText, matchText } =
+              describeClickTarget(clickedElement));
 
             context = buildClickContext(
               extractPageCandidates(),
               clickedElement,
-              elementText,
+              matchText,
             );
           }
 
@@ -2181,6 +2177,7 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
 
         const { button, selectedIndex } = match;
         updateFocusHistory(button.element);
+        const text = button.text || button.features?.text || "";
 
         // Context from the whole page: detectedButtons can still be the last region's list
         await logUserSelection(
@@ -2198,8 +2195,9 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
           buildClickContext(
             extractPageCandidates(),
             button.element,
-            button.text || button.features?.text || "",
+            redact(text, button.element),
           ),
+          loggedText(text, button.element),
         );
 
         resetCursorTracking();

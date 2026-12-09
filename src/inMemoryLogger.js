@@ -21,6 +21,7 @@ export { logUserSelection };
  * @param {Object|null} jev - Jev prediction details (Jev modes only)
  * @param {string|null} region - Name of the region the element is in
  * @param {Object|null} context - Page state, previous page state and candidate labels (buildClickContext)
+ * @param {string|null} elementText - Text logged for the element (redacted in free recording); default its text
  */
 async function logUserSelection(
     button,
@@ -34,7 +35,8 @@ async function logUserSelection(
     entersRequiredSinceLastClick = null,
     jev = null,
     region = null,
-    context = null
+    context = null,
+    elementText = null
 ) {
     // Calculate selected index if not provided
     if (selectedIndex === null) {
@@ -86,7 +88,7 @@ async function logUserSelection(
                     selectedIndex: selectedIndex,
                     manualClick: !isKeyboardActivation,
                     TabTabGoClick: isKeyboardActivation,
-                    elementText: button.text || button.features?.text || '',
+                    elementText: elementText ?? (button.text || button.features?.text || ''),
                     cursorTraveledDistancePx: cursorTraveledDistancePx,
                     url: window.location.href,
                     mode: result.currentSession.mode,
