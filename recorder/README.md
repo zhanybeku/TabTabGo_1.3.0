@@ -49,7 +49,9 @@ Differences from TabTab Go's record mode:
     any other email address `[email]`
   - a click on no option, whose text was read from the page (e.g. a collapsed message in a
     conversation), is logged as `Page text`
-  - Gmail's own buttons, folders and the participant's labels keep their names
+  - Gmail's own buttons, folders and the participant's labels keep their names. Kept on purpose too,
+    though they say a little about an email: buttons Gmail adds to some rows (`Review Activity`) and
+    the translation bar's language (`Don't translate Russian`)
 
   The scripts turn rows into `open-email` and attachments into `preview-attachment` etc. as before;
   a link in a message is now one action, `Link in email`, instead of one per link text.
