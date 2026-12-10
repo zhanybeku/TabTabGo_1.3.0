@@ -52,6 +52,7 @@ the file to the researcher.
   - other text of an email        -> "Email text"
   - your own name and address     -> "Google Account"
   - any other email address       -> [email]
+  - Gmail's suggested replies     -> "Suggested reply"
   Attachment names are dropped ("Preview attachment").
 
   Kept as they are: Gmail's own buttons and menus (including buttons Gmail adds

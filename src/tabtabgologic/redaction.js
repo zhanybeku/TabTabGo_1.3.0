@@ -9,6 +9,8 @@
 //   - a link or button in a message's body -> EMAIL_LINK_LABEL, other text of the body -> EMAIL_TEXT_LABEL
 //   - an open conversation's subject -> EMAIL_TEXT_LABEL; a person's name (sender, recipients) -> PERSON_LABEL
 //   - attachment file names are dropped ("Preview attachment report.pdf" -> "Preview attachment")
+//   - Gmail's suggested replies, written from the email, lose their text ("Suggested reply, Good and
+//     you?" -> "Suggested reply")
 //   - the account button's name and address -> "Google Account"; any other email address -> "[email]"
 //   - a click on no candidate, logged with the page's text under it -> PAGE_TEXT_LABEL (redactUnmatchedClick)
 import { roleOf } from "./pageReader.js";
@@ -36,6 +38,8 @@ const SUBJECT = "h2.hP";
 const PERSON = "[email], [data-hovercard-id]"; // Gmail marks a person's name with their address
 // Attachment names are as personal as subjects; the scripts keep only what the click does anyway
 const ATTACHMENT = /^\s*(Preview attachment|Download attachment|Add attachment to Drive)\b.*$/is;
+// Gmail writes these from the email it answers, so they hint at what it said
+const SUGGESTED_REPLY = /^\s*(Suggested reply)\b.*$/is;
 
 /**
  * The text to log for an element: its label, or the text of a click on it. Only on Gmail: on other
@@ -55,7 +59,10 @@ export function redact(text, element = null) {
   }
   if (inside(SUBJECT)) return EMAIL_TEXT_LABEL;
   if (inside(PERSON)) return PERSON_LABEL;
-  return text.replace(ATTACHMENT, "$1").replace(EMAIL_ADDRESS, "[email]");
+  return text
+    .replace(ATTACHMENT, "$1")
+    .replace(SUGGESTED_REPLY, "$1")
+    .replace(EMAIL_ADDRESS, "[email]");
 }
 
 /**

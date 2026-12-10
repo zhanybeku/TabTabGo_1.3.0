@@ -54,6 +54,7 @@ Differences from TabTab Go's record mode:
     `Email text`, a person's name (sender, recipients) → `Person`
   - attachment names are dropped (`Preview attachment`), the account button becomes `Google Account`,
     any other email address `[email]`
+  - Gmail's suggested replies, which it writes from the email, lose their text (`Suggested reply`)
   - a click on no option, whose text was read from the page (e.g. a collapsed message in a
     conversation), is logged as `Page text`
   - Gmail's own buttons, folders and the participant's labels keep their names. Kept on purpose too,

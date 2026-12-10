@@ -20,6 +20,8 @@ const OVERRIDES = [
   [/^Preview attachment\b/i, "preview-attachment"],
   [/^Download attachment\b/i, "download-attachment"],
   [/^Add attachment to Drive\b/i, "save-attachment-to-drive"],
+  // Written from the email (recordings before redaction kept the text): one action, like the redacted label
+  [/^Suggested reply\b/i, "Suggested reply"],
 ];
 
 // What the logger falls back to when an element has no text: not a usable label

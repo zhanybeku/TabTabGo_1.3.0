@@ -45,6 +45,8 @@ OVERRIDES = [
     (re.compile(r'^Preview attachment\b', re.I), 'preview-attachment'),
     (re.compile(r'^Download attachment\b', re.I), 'download-attachment'),
     (re.compile(r'^Add attachment to Drive\b', re.I), 'save-attachment-to-drive'),
+    # Written from the email (recordings before redaction kept the text): one action, like the redacted label
+    (re.compile(r'^Suggested reply\b', re.I), 'Suggested reply'),
 ]
 
 # What the logger falls back to when an element has no text: not a usable label
