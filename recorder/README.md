@@ -12,10 +12,18 @@ npm run zip:recorder    # builds recorder/dist, then writes recorder/tabtabgo-re
 Send the zip. It holds one folder, `TabTab Go Recorder` (a copy of `recorder/dist` under a name
 participants will recognise and keep: Chrome loads the extension from it). `INSTALL.txt` inside walks
 participants through installing (Developer mode → Load unpacked), recording and sending the file back.
-`npm run build:recorder` builds without zipping, e.g. to load `recorder/dist` in your own Chrome. Give each participant their own number: it becomes the
-`participantId` (`P7`) that `training/export_tabtabgo.py` uses as the participant's group.
+`npm run build:recorder` builds without zipping, e.g. to load `recorder/dist` in your own Chrome.
 
-Bump `version` in `manifest.json` for every zip you send; each recording stores it under `recorder.version`.
+Participants don't type a number (from 1.0.3). The first time the recorder is opened it makes a
+`participantId` of `P` and 6 random digits (`P482913`), keeps it in its storage and shows it in the
+popup. Every recording from that browser carries it, and `training/export_tabtabgo.py` uses it as the
+participant's group. Removing the recorder (or loading it from a moved folder, or another computer or
+Chrome profile) clears its storage and gives a new ID: merge those by hand, knowing who sent the files.
+A recorder that had a typed number before 1.0.3 keeps it (`P7`). The 6 digits keep files matching
+`.gitignore`'s `P[0-9]*_S[0-9]*_*.json`, so recordings stay out of git.
+
+Bump `version` in `manifest.json` whenever the recorder's code changes before you send a zip; each
+recording stores it under `recorder.version`, so recordings from different builds can be told apart.
 
 ## Output
 
@@ -32,8 +40,7 @@ scripts (`analysis/click_tables.py`, `analysis/jev_replay.py`, `training/export_
 Differences from TabTab Go's record mode:
 
 - no 15-minute limit: a recording runs until the participant stops it (it survives closing Chrome)
-- session numbers count up per participant number on that participant's browser (`P7_S1`, `P7_S2`, …),
-  so a participant who reinstalls starts again at `S1`. Files are still told apart by name and timestamps
+- session numbers count up per participant ID on that participant's browser (`P482913_S1`, `P482913_S2`, …)
 - only `https://mail.google.com/*` is recorded (change `matches` and `host_permissions` in `manifest.json`
   to widen it)
 - no sync screen (`syncData: null`)

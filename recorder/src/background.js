@@ -9,7 +9,8 @@
 //   recording        {participantId, sessionId, startTs, lastClickTs, clickCount}
 //   click:<n>        the n-th click (one key per click: a click's context lists every label on screen)
 //   lastExport       {filename, json} of the last saved recording, to download it again
-//   participantNumber, sessionCounts   remembered between recordings
+//   participantId    this browser's participant ID, made the first time the recorder is opened
+//   sessionCounts    sessions recorded so far, per participant ID
 
 const MODE = "record";
 const DETECTION = "gmail-rules";
@@ -44,12 +45,29 @@ async function broadcast(active) {
     ));
 }
 
-async function startRecording(input) {
-    if (await getRecording()) throw new Error("A recording is already running.");
-    const participantNumber = /^p?(\d+)$/i.exec(input)?.[1]; // "7" or "P7"
-    if (!participantNumber) throw new Error("Type the participant number you were given, e.g. 7.");
+// "P" and 6 random digits (P482913). Still matches .gitignore's P[0-9]*_S[0-9]*_*.json, which keeps
+// recordings out of git, and can't be mistaken for the pilots' P1, P2
+function newParticipantId() {
+    const [n] = crypto.getRandomValues(new Uint32Array(1));
+    return `P${100000 + (n % 900000)}`;
+}
 
-    const participantId = `P${Number(participantNumber)}`;
+// This browser's participant ID: the same for every recording made here, unless the recorder is
+// removed (which clears its storage). A recorder that had a typed participant number (before 1.0.3)
+// keeps it, so that participant's ID doesn't change halfway
+async function getParticipantId() {
+    const { participantId, participantNumber } =
+        await chrome.storage.local.get(["participantId", "participantNumber"]);
+    if (participantId) return participantId;
+    const id = participantNumber ? `P${Number(participantNumber)}` : newParticipantId();
+    await chrome.storage.local.set({ participantId: id });
+    return id;
+}
+
+async function startRecording() {
+    if (await getRecording()) throw new Error("A recording is already running.");
+
+    const participantId = await getParticipantId();
     const { sessionCounts = {} } = await chrome.storage.local.get("sessionCounts");
     const sessionNumber = (sessionCounts[participantId] ?? 0) + 1;
     const now = Date.now();
@@ -64,7 +82,6 @@ async function startRecording(input) {
     await chrome.storage.local.set({
         recording,
         recordingActive: true,
-        participantNumber: String(Number(participantNumber)),
         sessionCounts: { ...sessionCounts, [participantId]: sessionNumber }
     });
     await showBadge(true);
@@ -194,17 +211,16 @@ async function downloadAgain() {
 }
 
 async function getStatus() {
-    const { recording, lastExport, participantNumber } =
-        await chrome.storage.local.get(["recording", "lastExport", "participantNumber"]);
+    const { recording, lastExport } = await chrome.storage.local.get(["recording", "lastExport"]);
     return {
         recording: recording ?? null,
         lastExport: lastExport ? { filename: lastExport.filename, clickCount: lastExport.clickCount } : null,
-        participantNumber: participantNumber ?? ""
+        participantId: await getParticipantId()
     };
 }
 
 const HANDLERS = {
-    start: (request) => startRecording(String(request.participantNumber ?? "").trim()),
+    start: () => startRecording(),
     stop: () => stopRecording(),
     discard: () => discardRecording(),
     downloadAgain: () => downloadAgain(),

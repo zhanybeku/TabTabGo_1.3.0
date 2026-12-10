@@ -24,16 +24,8 @@
         border-bottom: 2px solid #10b981;
       }
 
-      label { display: block; font-weight: 500; margin-bottom: 6px; }
-
-      input {
-        width: 100%;
-        padding: 8px 10px;
-        border: 1px solid #d1d5db;
-        border-radius: 6px;
-        font-size: 14px;
-        margin-bottom: 12px;
-      }
+      .participant { color: #6b7280; margin-bottom: 12px; }
+      .participant strong { color: #1f2937; font-weight: 600; font-variant-numeric: tabular-nums; }
 
       button {
         width: 100%;
@@ -117,10 +109,9 @@
       <div id="saved" class="note ok" hidden></div>
       <button id="download-again" class="secondary" hidden>Download the file again</button>
       <div id="setup-form">
-        <label for="participant">Participant number</label>
-        <input id="participant" inputmode="numeric" autocomplete="off" placeholder="e.g. 7" />
+        <p class="participant">Your participant ID: <strong id="participant-id"></strong></p>
         <button id="start">Start recording</button>
-        <p class="hint">Only your clicks in Gmail are recorded, with the labels on screen when you click (these can include email subjects and senders). The file stays on your computer until you send it.</p>
+        <p class="hint">Only your clicks in Gmail are recorded, and the contents of your emails are left out: subjects, senders, message text and email addresses are saved as general labels such as "Email row" or "Person". Gmail's buttons and your folder and label names are kept. The file stays on your computer until you send it.</p>
       </div>
     </section>
 

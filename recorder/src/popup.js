@@ -36,7 +36,7 @@
       $("clicks").textContent = recording.clickCount;
       $("elapsed").textContent = formatTime(Date.now() - recording.startTs);
     } else {
-      if (!$("participant").value) $("participant").value = status.participantNumber;
+      $("participant-id").textContent = status.participantId;
       const last = status.lastExport;
       $("saved").hidden = !last;
       $("download-again").hidden = !last;
@@ -77,10 +77,7 @@
     }
   }
 
-  $("start").addEventListener("click", () => run("start", { participantNumber: $("participant").value }));
-  $("participant").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") $("start").click();
-  });
+  $("start").addEventListener("click", () => run("start"));
   $("stop").addEventListener("click", () => run("stop"));
   $("download-again").addEventListener("click", () => run("downloadAgain"));
   $("discard").addEventListener("click", () => {

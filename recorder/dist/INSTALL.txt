@@ -22,11 +22,13 @@ the file to the researcher.
 2. RECORD
 
   a. Open Gmail.
-  b. Click the recorder's icon, type the participant number you were given,
-     and click "Start recording". The icon shows a red "REC" while recording.
+  b. Click the recorder's icon and click "Start recording". The icon shows a red
+     "REC" while recording. (The recorder gives you a random participant ID, shown
+     in its window, so the researcher can tell your recordings apart. It says
+     nothing about who you are.)
   c. Use Gmail as you normally would.
   d. When you're done, click the icon and then "Stop and save". The file is saved
-     to your Downloads folder with a name like  P7_S1_record_2026-12-08_14-03-22.json
+     to your Downloads folder with a name like  P482913_S1_record_2026-12-08_14-03-22.json
   e. Send that file to the researcher.
 
   You can close the popup while recording; recording continues, even if you close
@@ -38,18 +40,25 @@ the file to the researcher.
 
   For every click in Gmail:
   - the time, and how far the mouse moved since the last click
-  - the text or label of what you clicked (for example "Inbox", "Send", or an
-    email's subject line)
-  - the labels of the buttons, links and emails visible on screen at that moment
-    (these can include email subjects, senders and the first words of emails)
+  - what you clicked (for example "Inbox", "Send", or "Email row")
+  - the buttons, links and emails visible on screen at that moment
   - which kind of page you were on (for example: Inbox, an open email, writing a message)
 
-  NOT recorded: your keystrokes, attachments, or anything outside Gmail.
-  (A click inside a message you are writing can record a few of its words as the
-  label of what you clicked.)
+  The contents of your emails are left out. Subjects, senders, recipients and
+  message text are saved only as general labels:
+  - an email in your list         -> "Email row (sender, subject, snippet)"
+  - a person's name               -> "Person"
+  - a link in an email            -> "Link in email"
+  - other text of an email        -> "Email text"
+  - your own name and address     -> "Google Account"
+  - any other email address       -> [email]
+  Attachment names are dropped ("Preview attachment").
 
-  Your own name and email address (on Gmail's account button) are left out, and
-  any email address on screen is saved as [email].
+  Kept as they are: Gmail's own buttons and menus (including buttons Gmail adds
+  to some emails, and the language of an email it offers to translate), and the
+  names of your folders and labels.
+
+  NOT recorded: your keystrokes, what you type, attachments, or anything outside Gmail.
 
   You can open the saved file in any text editor to see exactly what it contains
   before you send it.
