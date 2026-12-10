@@ -403,16 +403,20 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
     refreshPageState();
     const { options } = readPageActions();
     const history = usesHistory() ? await loadSessionHistory() : [];
-    const historyCount = usesHistory() ? history.length : null;
+    // Logged with every prediction: exactly the history the model was given (null without history)
+    const historyLog = {
+      historyCount: usesHistory() ? history.length : null,
+      history: usesHistory() ? history : null,
+    };
     const local = currentSessionMode === LOCAL_MODEL_MODE;
     // The local model gets the page, history and actions as they are; the server writes its text
     const state = local ? { page: pageState, history } : buildState(pageState, "navigating by keyboard", history);
 
     const key = JSON.stringify([currentSessionMode, state, options]);
     if (!jevCache.has(key)) {
-      const ranking = local
-        ? requestLocalRanking(pageState, history, options, historyCount)
-        : requestJevRanking(state, options, historyCount);
+      const ranking = (
+        local ? requestLocalRanking(pageState, history, options) : requestJevRanking(state, options)
+      ).then((result) => ({ ...result, ...historyLog }));
       jevCache.set(key, ranking);
       if (jevCache.size > JEV_CACHE_SIZE) {
         jevCache.delete(jevCache.keys().next().value);
@@ -429,9 +433,9 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
    * Ask Jev (through the background) to rank the options. Never throws: on any failure
    * (no key, timeout, API error) the result has applied: false and the page order is kept.
    */
-  async function requestJevRanking(state, options, historyCount) {
+  async function requestJevRanking(state, options) {
     if (options.length === 0) {
-      return { applied: false, error: "no actions on the page", historyCount };
+      return { applied: false, error: "no actions on the page" };
     }
 
     const answers = [];
@@ -463,7 +467,7 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
     const ranking = await rankActions(ask, options, JEV_MAX_OPTIONS);
     if (ranking === null) {
       console.warn("⚠️ Jev ranking unavailable, using page order:", error);
-      return { applied: false, error, historyCount, optionCount: options.length };
+      return { applied: false, error, optionCount: options.length };
     }
 
     const final = answers[answers.length - 1]; // the tournament's final (or the only request)
@@ -480,7 +484,6 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
       requests: answers.length,
       inputTokens: answers.reduce((sum, a) => sum + (a.inputTokens ?? 0), 0),
       optionCount: options.length,
-      historyCount,
       ranking,
     };
   }
@@ -491,9 +494,9 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
    * Never throws: on any failure (server not running, timeout) applied is false and page order is kept.
    * Returns the same fields as requestJevRanking, so ordering and logging work unchanged.
    */
-  async function requestLocalRanking(page, history, options, historyCount) {
+  async function requestLocalRanking(page, history, options) {
     if (options.length === 0) {
-      return { applied: false, error: "no actions on the page", historyCount };
+      return { applied: false, error: "no actions on the page" };
     }
     let response;
     try {
@@ -504,7 +507,7 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
     if (!response?.success) {
       const error = response?.error || "unknown";
       console.warn("⚠️ Local model ranking unavailable, using page order:", error);
-      return { applied: false, error, historyCount, optionCount: options.length };
+      return { applied: false, error, optionCount: options.length };
     }
 
     const { model, scores, latencyMs, serverMs } = response.data;
@@ -529,7 +532,6 @@ import { taskInterstitial } from "./taskInterstitial.js"; // Import task interst
       requests: 1,
       inputTokens: null,
       optionCount: options.length,
-      historyCount,
       ranking,
     };
   }
